@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser toolbar</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    background: #202124;
+    color: #e8eaed;
+    font: 14px "Segoe UI", system-ui, sans-serif;
+    user-select: none;
+  }
+  .toolbar { height: 56px; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+  button {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #e8eaed;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  button.wide { width: auto; padding: 0 10px; font-size: 12px; font-weight: 600; }
+  button:hover:not(:disabled) { background: #3c4043; }
+  button:disabled { opacity: 0.35; cursor: default; }
+  #url {
+    flex: 1 1 auto;
+    min-width: 80px;
+    height: 34px;
+    padding: 0 16px;
+    border: 1px solid #3c4043;
+    border-radius: 17px;
+    background: #303134;
+    color: #ffffff;
+    font: 14px "Segoe UI", system-ui, sans-serif;
+    outline: none;
+    user-select: text;
+  }
+  #url:focus { border-color: #8ab4f8; }
+  body.loading #url { border-color: #fbbc04; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button data-action="back" title="Back (Alt+Left)">&#8592;</button>
+  <button data-action="forward" title="Forward (Alt+Right)">&#8594;</button>
+  <button data-action="reload" title="Reload (Ctrl+R)">&#8635;</button>
+  <button data-action="home" title="Home">&#8962;</button>
+  <input id="url" type="text" spellcheck="false" autocomplete="off" aria-label="Address bar" title="Enter a URL or search terms">
+  <button id="go" class="wide" title="Go">Go</button>
+  <button data-action="zoom-out" title="Zoom out (Ctrl+-)">&#8722;</button>
+  <button data-action="zoom-in" title="Zoom in (Ctrl+=)">+</button>
+  <button data-action="devtools" class="wide" title="Developer tools (F12)">DevTools</button>
+  <button data-action="print" class="wide" title="Print (Ctrl+P)">Print</button>
+</div>
+<script>
+(function () {
+  var input = document.getElementById('url');
+  var back = document.querySelector('[data-action="back"]');
+  var forward = document.querySelector('[data-action="forward"]');
+
+  function send(action, value) {
+    if (window.ipc) {
+      window.ipc.postMessage(JSON.stringify({ action: action, value: value || '' }));
+    }
+  }
+
+  function navigate() {
+    var value = input.value.trim();
+    if (value) {
+      send('navigate', value);
+      input.blur();
+    }
+  }
+
+  document.getElementById('go').addEventListener('click', navigate);
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      navigate();
+    }
+  });
+  document.querySelectorAll('[data-action]').forEach(function (element) {
+    element.addEventListener('click', function () {
+      send(element.getAttribute('data-action'));
+    });
+  });
+
+  window.setUrl = function (url) {
+    if (document.activeElement !== input) {
+      input.value = url;
+    }
+  };
+  window.setNavState = function (canBack, canForward) {
+    back.disabled = !canBack;
+    forward.disabled = !canForward;
+  };
+  window.setLoading = function (loading) {
+    document.body.classList.toggle('loading', loading);
+  };
+
+  if (window.__initialUrl) {
+    input.value = window.__initialUrl;
+  }
+})();
+</script>
+</body>
+</html>

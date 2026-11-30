@@ -1,0 +1,29 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item target/release/rust-browser.exe dist/rust-browser-windows-x64.exe
+          Copy-Item README.md,LICENSE,THIRD_PARTY_NOTICES.md dist/
+          Compress-Archive -Path dist/* -DestinationPath rust-browser-windows-x64.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: rust-browser-windows-x64.zip
