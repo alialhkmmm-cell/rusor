@@ -1,83 +1,101 @@
 # Rasor
 
-![Rasor icon](assets/icon.png)
+<p align="center">
+  <img src="assets/icon.png" alt="Rasor logo" width="140">
+</p>
 
-A small desktop browser written in Rust. It uses [`wry`](https://crates.io/crates/wry) and [`tao`](https://crates.io/crates/tao) for the window and toolbar, and renders pages with the operating system's web engine (WebView2 on Windows, WebKitGTK on Linux, WKWebView on macOS).
+<p align="center">
+  <strong>A lightweight desktop browser written in Rust.</strong><br>
+  Real web rendering. Native OS web engine. No Electron.
+</p>
 
-This is a real browser shell, not a from-scratch rendering engine. It can load normal websites, run JavaScript, and use the web APIs provided by the OS webview.
+<p align="center">
+  <a href="https://github.com/alialhkmmm-cell/rasor/releases/latest"><img src="https://img.shields.io/github/v/release/alialhkmmm-cell/rasor?display_name=tag&style=for-the-badge&color=dc2626" alt="Release"></a>
+  <a href="https://github.com/alialhkmmm-cell/rasor/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/alialhkmmm-cell/rasor/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Rust-1.92%2B-black?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/Windows-WebView2-dc2626?style=for-the-badge" alt="Windows WebView2">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-black?style=for-the-badge" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/alialhkmmm-cell/rasor/releases/latest"><strong>Download</strong></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#build">Build</a> ·
+  <a href="#why-rasor">Why Rasor</a>
+</p>
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="Rasor screenshot" width="900">
+</p>
+
+## Why Rasor
+
+Rasor is a small, honest browser: a clean Rust shell on top of the operating system's web engine. It starts fast, has a tiny codebase, and gives you a real browser UI you can read, hack, and ship.
+
+- **Rust-native** — built with `tao` + `wry`, no Electron, no bundled Chromium.
+- **Real web compatibility** — uses WebView2/WebKit/WKWebView, so modern sites work.
+- **Small and readable** — the whole browser is plain Rust + a tiny HTML toolbar.
+- **Clean launch** — release builds open as a browser window only, no console window.
 
 ## Features
 
-- Address bar with URL normalization and web search
-- Back, forward, reload, and home controls
-- Page title in the window title bar
-- Zoom in/out/reset and fullscreen
-- Developer tools and print
-- Keyboard shortcuts
-- Popups are redirected into the current window
+| Feature | Details |
+| --- | --- |
+| Navigation | Back, forward, reload, home |
+| Address bar | URL entry, domain normalization, Google search fallback |
+| Tabs-lite flow | Popups open in the current window |
+| Page state | Live title, loading indicator, back/forward state |
+| Controls | Zoom in/out/reset, fullscreen, print, DevTools |
+| Shortcuts | `Ctrl+L`, `Ctrl+R`, `F5`, `Alt+Left/Right`, `F12`, `Ctrl+P`, `Ctrl+=/-/0`, `F11` |
 
-## Requirements
+## Build
 
-- Rust 1.92 or newer
-- Windows 10/11 with the WebView2 Runtime (preinstalled on most Windows 11 systems), plus Visual Studio Build Tools with the C++ workload
-- Linux: `libwebkit2gtk-4.1-dev` (Debian/Ubuntu), `webkit2gtk-4.1` (Arch), or `gtk3-devel webkit2gtk4.1-devel` (Fedora)
-- macOS: Xcode command line tools
-
-## Build and run
+### Windows
 
 ```powershell
 cargo build --release
 .\target\release\rasor.exe
 ```
 
-On Linux or macOS:
+Requires Rust 1.92+, WebView2 Runtime, and Visual Studio Build Tools (C++ workload).
+
+### Linux
+
+```bash
+sudo apt install libwebkit2gtk-4.1-dev  # Debian/Ubuntu
+cargo build --release
+./target/release/rasor
+```
+
+### macOS
 
 ```bash
 cargo build --release
 ./target/release/rasor
 ```
 
-## Controls
+## Project layout
 
-| Action | Control |
-| --- | --- |
-| Focus address bar | `Ctrl+L` |
-| Reload | `Ctrl+R` / `F5` |
-| Back / Forward | `Alt+Left` / `Alt+Right` |
-| DevTools | `F12` |
-| Print | `Ctrl+P` |
-| Zoom in / out / reset | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` |
-| Fullscreen | `F11` |
-
-The toolbar also has clickable buttons for all of these except fullscreen.
-
-## Checks
-
-```powershell
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo build --release
+```text
+assets/        icon and screenshot
+src/main.rs    browser window, navigation, shortcuts, webview wiring
+src/chrome.html toolbar UI
+build.rs       Windows exe icon/resource
 ```
 
-GitHub Actions runs the same checks on Windows, and a tagged release builds a Windows executable artifact.
+## Roadmap
 
-## Publish to GitHub
+- [ ] Tabs
+- [ ] Bookmarks
+- [ ] History
+- [ ] Downloads
+- [ ] Private mode
+- [ ] Custom search engine/settings
 
-This folder is already initialized as a Git repository on the `main` branch. Review the license holder in `LICENSE`, then:
+## Contributing
 
-```powershell
-git add .
-git commit -m "Initial browser release"
-gh repo create rasor --public --source=. --remote=origin --push
-```
-
-If you already created the remote repository:
-
-```powershell
-git remote add origin https://github.com/<your-user>/<your-repo>.git
-git push -u origin main
-```
+Issues and PRs are welcome. If you want Rasor to grow, the highest-impact contributions are tabs, bookmarks, downloads, and cross-platform polish.
 
 ## License
 
-Project source is MIT licensed. See `LICENSE` and `THIRD_PARTY_NOTICES.md` for dependency and runtime notices. Website content remains the property of its respective owners.
+MIT. See [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

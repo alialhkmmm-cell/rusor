@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use serde_json::Value;
 use tao::{
     event::{Event, WindowEvent},

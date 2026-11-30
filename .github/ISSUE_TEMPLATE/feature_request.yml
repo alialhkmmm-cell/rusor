@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an improvement for Rasor
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Feature idea
+      description: What should Rasor do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: How would this make Rasor better?

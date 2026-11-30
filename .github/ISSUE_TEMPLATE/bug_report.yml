@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a bug in Rasor
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Rasor
+        2. Go to ...
+        3. Click ...
+  - type: input
+    id: version
+    attributes:
+      label: Rasor version
+      placeholder: v0.1.1
+  - type: input
+    id: os
+    attributes:
+      label: OS
+      placeholder: Windows 11 / Ubuntu 24.04 / macOS
