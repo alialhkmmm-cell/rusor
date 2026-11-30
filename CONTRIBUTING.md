@@ -1,6 +1,6 @@
-# Contributing to Rasor
+# Contributing to Rusor
 
-Thanks for helping build Rasor.
+Thanks for helping build Rusor.
 
 ## Quick start
 

@@ -1,4 +1,4 @@
-# Rasor Launch Kit
+# Rusor Launch Kit
 
 Free, honest promotion. No spam, no fake claims, no bots, no paid engagement, no misleading claims. Focus on usefulness: a small, readable Rust desktop browser people can try and contribute to.
 
@@ -6,19 +6,19 @@ Free, honest promotion. No spam, no fake claims, no bots, no paid engagement, no
 
 ### Short post (X/LinkedIn/Reddit comment)
 
-I built **Rasor**, a lightweight desktop browser written in Rust. It uses the OS web engine (WebView2/WebKit/WKWebView) through `wry` + `tao`, so it stays small and real websites work. Free, MIT licensed, Windows release available.
+I built **Rusor**, a lightweight desktop browser written in Rust. It uses the OS web engine (WebView2/WebKit/WKWebView) through `wry` + `tao`, so it stays small and real websites work. Free, MIT licensed, Windows release available.
 
-Repo: https://github.com/alialhkmmm-cell/rasor  
-Release: https://github.com/alialhkmmm-cell/rasor/releases/latest
+Repo: https://github.com/alialhkmmm-cell/rusor  
+Release: https://github.com/alialhkmmm-cell/rusor/releases/latest
 
 Feedback and PRs welcome, especially tabs/bookmarks/downloads.
 
 ### Hacker News "Show HN"
 
-Title: `Show HN: Rasor – a small desktop browser written in Rust (wry/tao + OS webview)`
+Title: `Show HN: Rusor – a small desktop browser written in Rust (wry/tao + OS webview)`
 
 Text:
-Hi HN, I built Rasor, a small desktop browser in Rust. It uses tao for windowing and wry for webviews, so rendering comes from the OS web engine (WebView2/WebKit/WKWebView) instead of bundling Chromium.
+Hi HN, I built Rusor, a small desktop browser in Rust. It uses tao for windowing and wry for webviews, so rendering comes from the OS web engine (WebView2/WebKit/WKWebView) instead of bundling Chromium.
 
 I wanted a readable browser shell I could understand and extend: address bar, navigation, zoom, fullscreen, print, DevTools, shortcuts, and a clean Windows release build (no console window).
 
@@ -26,14 +26,14 @@ It’s free and MIT licensed. I’d appreciate feedback on the architecture and 
 
 ### Reddit r/rust
 
-Title: `I built Rasor: a lightweight desktop browser in Rust (wry + tao, OS webview)`
+Title: `I built Rusor: a lightweight desktop browser in Rust (wry + tao, OS webview)`
 
 Body:
-I’ve been building Rasor, a small desktop browser written in Rust. It’s not a from-scratch rendering engine; it uses the system webview through `wry` and `tao`, which keeps it lightweight and compatible with real sites.
+I’ve been building Rusor, a small desktop browser written in Rust. It’s not a from-scratch rendering engine; it uses the system webview through `wry` and `tao`, which keeps it lightweight and compatible with real sites.
 
 Current features: address/search bar, back/forward/reload/home, loading state, title updates, zoom/fullscreen/print/DevTools, keyboard shortcuts, and Windows release artifacts.
 
-Repo: https://github.com/alialhkmmm-cell/rasor
+Repo: https://github.com/alialhkmmm-cell/rusor
 
 I’d love Rust-focused feedback on code structure, packaging, and the best next step for tabs/bookmarks/downloads.
 

@@ -1684,17 +1684,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rasor"
-version = "0.1.1"
-dependencies = [
- "image",
- "serde_json",
- "tao",
- "winresource",
- "wry",
-]
-
-[[package]]
 name = "raw-window-handle"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1717,6 +1706,17 @@ checksum = "60dc65c0ff1a7ae1294b0c67b9f14baf70b644404010370171787bfac1038fc0"
 dependencies = [
  "libredox",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rusor"
+version = "0.1.1"
+dependencies = [
+ "image",
+ "serde_json",
+ "tao",
+ "winresource",
+ "wry",
 ]
 
 [[package]]

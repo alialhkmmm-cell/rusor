@@ -1,12 +1,12 @@
 [package]
-name = "rasor"
+name = "rusor"
 version = "0.1.1"
 edition = "2021"
 rust-version = "1.92"
 build = "build.rs"
 description = "A lightweight, fast desktop browser built in Rust"
 license = "MIT"
-repository = "https://github.com/alialhkmmm-cell/rasor"
+repository = "https://github.com/alialhkmmm-cell/rusor"
 
 [dependencies]
 image = { version = "0.25", default-features = false, features = ["png"] }

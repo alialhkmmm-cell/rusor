@@ -1,7 +1,7 @@
-# Rasor
+# Rusor
 
 <p align="center">
-  <img src="assets/icon.png" alt="Rasor logo" width="140">
+  <img src="assets/icon.png" alt="Rusor logo" width="140">
 </p>
 
 <p align="center">
@@ -10,27 +10,27 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/alialhkmmm-cell/rasor/releases/latest"><img src="https://img.shields.io/github/v/release/alialhkmmm-cell/rasor?display_name=tag&style=for-the-badge&color=dc2626" alt="Release"></a>
-  <a href="https://github.com/alialhkmmm-cell/rasor/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/alialhkmmm-cell/rasor/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"></a>
+  <a href="https://github.com/alialhkmmm-cell/rusor/releases/latest"><img src="https://img.shields.io/github/v/release/alialhkmmm-cell/rusor?display_name=tag&style=for-the-badge&color=dc2626" alt="Release"></a>
+  <a href="https://github.com/alialhkmmm-cell/rusor/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/alialhkmmm-cell/rusor/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"></a>
   <img src="https://img.shields.io/badge/Rust-1.92%2B-black?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/Windows-WebView2-dc2626?style=for-the-badge" alt="Windows WebView2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-black?style=for-the-badge" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/alialhkmmm-cell/rasor/releases/latest"><strong>Download</strong></a> ·
+  <a href="https://github.com/alialhkmmm-cell/rusor/releases/latest"><strong>Download</strong></a> ·
   <a href="#features">Features</a> ·
   <a href="#build">Build</a> ·
-  <a href="#why-rasor">Why Rasor</a>
+  <a href="#why-rusor">Why Rusor</a>
 </p>
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="Rasor screenshot" width="900">
+  <img src="assets/screenshot.png" alt="Rusor screenshot" width="900">
 </p>
 
-## Why Rasor
+## Why Rusor
 
-Rasor is a small, honest browser: a clean Rust shell on top of the operating system's web engine. It starts fast, has a tiny codebase, and gives you a real browser UI you can read, hack, and ship.
+Rusor is a small, honest browser: a clean Rust shell on top of the operating system's web engine. It starts fast, has a tiny codebase, and gives you a real browser UI you can read, hack, and ship.
 
 - **Rust-native** — built with `tao` + `wry`, no Electron, no bundled Chromium.
 - **Real web compatibility** — uses WebView2/WebKit/WKWebView, so modern sites work.
@@ -54,7 +54,7 @@ Rasor is a small, honest browser: a clean Rust shell on top of the operating sys
 
 ```powershell
 cargo build --release
-.\target\release\rasor.exe
+.\target\release\rusor.exe
 ```
 
 Requires Rust 1.92+, WebView2 Runtime, and Visual Studio Build Tools (C++ workload).
@@ -64,14 +64,14 @@ Requires Rust 1.92+, WebView2 Runtime, and Visual Studio Build Tools (C++ worklo
 ```bash
 sudo apt install libwebkit2gtk-4.1-dev  # Debian/Ubuntu
 cargo build --release
-./target/release/rasor
+./target/release/rusor
 ```
 
 ### macOS
 
 ```bash
 cargo build --release
-./target/release/rasor
+./target/release/rusor
 ```
 
 ## Project layout
@@ -94,7 +94,7 @@ build.rs       Windows exe icon/resource
 
 ## Contributing
 
-Issues and PRs are welcome. If you want Rasor to grow, the highest-impact contributions are tabs, bookmarks, downloads, and cross-platform polish.
+Issues and PRs are welcome. If you want Rusor to grow, the highest-impact contributions are tabs, bookmarks, downloads, and cross-platform polish.
 
 ## License
 

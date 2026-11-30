@@ -1,6 +1,6 @@
 # Third-party notices
 
-Rasor depends on third-party crates and OS webview runtimes. Before publishing binary releases, verify the notices for the exact dependency versions in `Cargo.lock` and include required license texts in your release.
+Rusor depends on third-party crates and OS webview runtimes. Before publishing binary releases, verify the notices for the exact dependency versions in `Cargo.lock` and include required license texts in your release.
 
 ## Direct Rust dependencies
 

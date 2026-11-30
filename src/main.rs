@@ -222,9 +222,9 @@ fn apply_command(browser: &mut Browser, command: Command) {
         }
         Command::Title(title) => {
             if title.is_empty() {
-                window.set_title("Rasor");
+                window.set_title("Rusor");
             } else {
-                window.set_title(&format!("{title} - Rasor"));
+                window.set_title(&format!("{title} - Rusor"));
             }
         }
     }
@@ -271,7 +271,7 @@ fn main() {
     let proxy = event_loop.create_proxy();
 
     let mut window_builder = WindowBuilder::new()
-        .with_title("Rasor")
+        .with_title("Rusor")
         .with_inner_size(LogicalSize::new(1280.0, 800.0));
     if let Some(icon) = load_icon() {
         window_builder = window_builder.with_window_icon(Some(icon));
