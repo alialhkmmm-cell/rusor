@@ -1,4 +1,6 @@
-# Rust Browser
+# Rasor
+
+![Rasor icon](assets/icon.png)
 
 A small desktop browser written in Rust. It uses [`wry`](https://crates.io/crates/wry) and [`tao`](https://crates.io/crates/tao) for the window and toolbar, and renders pages with the operating system's web engine (WebView2 on Windows, WebKitGTK on Linux, WKWebView on macOS).
 
@@ -25,14 +27,14 @@ This is a real browser shell, not a from-scratch rendering engine. It can load n
 
 ```powershell
 cargo build --release
-.\target\release\rust-browser.exe
+.\target\release\rasor.exe
 ```
 
 On Linux or macOS:
 
 ```bash
 cargo build --release
-./target/release/rust-browser
+./target/release/rasor
 ```
 
 ## Controls

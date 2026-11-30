@@ -3,7 +3,7 @@ use tao::{
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy},
     keyboard::{KeyCode, ModifiersState},
-    window::{Fullscreen, Window, WindowBuilder},
+    window::{Fullscreen, Icon, Window, WindowBuilder},
 };
 use wry::{
     dpi::{LogicalPosition, LogicalSize},
@@ -220,9 +220,9 @@ fn apply_command(browser: &mut Browser, command: Command) {
         }
         Command::Title(title) => {
             if title.is_empty() {
-                window.set_title("Rust Browser");
+                window.set_title("Rasor");
             } else {
-                window.set_title(&format!("{title} - Rust Browser"));
+                window.set_title(&format!("{title} - Rasor"));
             }
         }
     }
@@ -257,13 +257,24 @@ fn handle_keyboard(browser: &mut Browser, key: KeyCode, state: tao::event::Eleme
     }
 }
 
+fn load_icon() -> Option<Icon> {
+    let bytes = include_bytes!("../assets/icon.png");
+    let image = image::load_from_memory(bytes).ok()?.into_rgba8();
+    let (width, height) = image.dimensions();
+    Icon::from_rgba(image.into_raw(), width, height).ok()
+}
+
 fn main() {
     let event_loop = EventLoopBuilder::<Command>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
-    let window = WindowBuilder::new()
-        .with_title("Rust Browser")
-        .with_inner_size(LogicalSize::new(1280.0, 800.0))
+    let mut window_builder = WindowBuilder::new()
+        .with_title("Rasor")
+        .with_inner_size(LogicalSize::new(1280.0, 800.0));
+    if let Some(icon) = load_icon() {
+        window_builder = window_builder.with_window_icon(Some(icon));
+    }
+    let window = window_builder
         .build(&event_loop)
         .expect("failed to create window");
 
