@@ -68,7 +68,7 @@ This folder is already initialized as a Git repository on the `main` branch. Rev
 ```powershell
 git add .
 git commit -m "Initial browser release"
-gh repo create githyb --public --source=. --remote=origin --push
+gh repo create rasor --public --source=. --remote=origin --push
 ```
 
 If you already created the remote repository:
