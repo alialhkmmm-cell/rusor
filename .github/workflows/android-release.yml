@@ -17,7 +17,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        run: |
+          echo "ANDROID_HOME=" >> 
+          yes | "/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       - name: Build APK
         working-directory: android-app
         run: |
