@@ -19,9 +19,9 @@ jobs:
           java-version: "17"
       - name: Setup Android SDK
         run: |
-          echo "ANDROID_HOME=" >> 
-          yes | "/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       - name: Build APK
         working-directory: android-app
         run: |
