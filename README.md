@@ -28,6 +28,10 @@
   <img src="assets/screenshot.png" alt="Rusor screenshot" width="900">
 </p>
 
+## Android
+
+An Android WebView version is in ndroid-app/ and released as usor-android.apk on GitHub Releases.
+
 ## Why Rusor
 
 Rusor is a small, honest browser: a clean Rust shell on top of the operating system's web engine. It starts fast, has a tiny codebase, and gives you a real browser UI you can read, hack, and ship.
