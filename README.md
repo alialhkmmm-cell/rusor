@@ -28,42 +28,32 @@
   <img src="assets/screenshot.png" alt="Rusor screenshot" width="900">
 </p>
 
-## Android
+## Android Customization
 
-An Android WebView version is in ndroid-app/ and released as usor-android.apk on GitHub Releases.
-
-### Android Customization
-
-Open **Settings** in the app to customize everything:
+Open **Settings** in the app to customize almost everything:
 
 | Setting | What it does |
 | --- | --- |
-| Home/Search URL | Set your own home page and search engine (%s query placeholder) |
+| Home/Search URL | Set your own home page and search engine (`%s` query placeholder) |
 | Theme colors | Background, toolbar, accent, text, URL bar (hex colors) |
 | User agent | Custom UA string, or Desktop mode toggle |
-| Toggles | JavaScript, DOM storage, force dark, progress bar |
+| Toggles | JavaScript, DOM storage, force dark, progress bar, cookies, file/mixed content, show/hide buttons |
+| Text zoom | 50-200% WebView text zoom |
+| Blocked hosts | One host per line; matching requests are blocked |
 | Global CSS | Inject your own CSS into every page |
-| Mods | Add JS/CSS mods with URL match patterns, enable/disable per mod |
+| Mods | JS/CSS mods with URL match patterns, enable/disable, run at start/end |
+| Custom buttons | Add toolbar buttons with actions: `js`, `url`, `home`, `reload`, `back`, `forward`, `settings` |
 | Import/Export | Save/load full config as JSON for sharing or backup |
 
 ### Mods
 
 Mods are small JS or CSS snippets injected into matching pages.
 
-- **Type**: js or css
-- **Match**: * for all pages, or patterns like https://example.com/*
+- **Type**: `js` or `css`
+- **Run at**: `start` (page start) or `end` (page finished)
+- **Match**: `*` for all pages, or patterns like `https://example.com/*`
 - **Enable/disable**: toggle mods without deleting them
-- **Import/Export**: config JSON includes all mods, so mod packs can be shared as files
-
-Example JS mod (hide a page element):
-`js
-document.querySelectorAll('.ad,.banner').forEach(e => e.remove());
-`
-
-Example CSS mod:
-`css
-body { font-family: system-ui !important; }
-`
+- **Import/Export**: config JSON includes all mods/buttons/settings, so mod packs can be shared as files
 
 ## Why Rusor
 

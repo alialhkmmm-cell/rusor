@@ -36,6 +36,10 @@
         <ImageButton android:id="@+id/settingsBtn" android:layout_width="40dp" android:layout_height="40dp" android:background="@android:color/transparent" android:src="@android:drawable/ic_menu_manage" android:contentDescription="Settings" />
     </LinearLayout>
 
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+        <LinearLayout android:id="@+id/customBtnRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="4dp" android:visibility="gone" android:background="#1B1B1B"/>
+    </HorizontalScrollView>
+
     <ProgressBar
         android:id="@+id/progress"
         style="?android:attr/progressBarStyleHorizontal"
