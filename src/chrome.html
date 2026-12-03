@@ -6,108 +6,141 @@
 <title>Rusor toolbar</title>
 <style>
   * { box-sizing: border-box; }
+  :root { --bg:#202124; --tb:#202124; --accent:#dc2626; --text:#e8eaed; --url:#303134; }
   html, body { height: 100%; margin: 0; overflow: hidden; }
-  body {
-    background: #202124;
-    color: #e8eaed;
-    font: 14px "Segoe UI", system-ui, sans-serif;
-    user-select: none;
-  }
+  body { background: var(--tb); color: var(--text); font: 14px "Segoe UI", system-ui, sans-serif; user-select: none; }
   .toolbar { height: 56px; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
-  button {
-    flex: 0 0 auto;
-    width: 34px;
-    height: 34px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: #e8eaed;
-    font-size: 17px;
-    line-height: 1;
-    cursor: pointer;
-  }
+  button { flex: 0 0 auto; width: 34px; height: 34px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font-size: 17px; line-height: 1; cursor: pointer; }
   button.wide { width: auto; padding: 0 10px; font-size: 12px; font-weight: 600; }
-  button:hover:not(:disabled) { background: #3c4043; }
-  button:disabled { opacity: 0.35; cursor: default; }
-  #url {
-    flex: 1 1 auto;
-    min-width: 80px;
-    height: 34px;
-    padding: 0 16px;
-    border: 1px solid #3c4043;
-    border-radius: 17px;
-    background: #303134;
-    color: #ffffff;
-    font: 14px "Segoe UI", system-ui, sans-serif;
-    outline: none;
-    user-select: text;
-  }
-  #url:focus { border-color: #8ab4f8; }
+  button:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+  button:disabled { opacity: .35; cursor: default; }
+  #url { flex: 1 1 auto; min-width: 80px; height: 34px; padding: 0 16px; border: 1px solid #3c4043; border-radius: 17px; background: var(--url); color: var(--text); font: 14px "Segoe UI", system-ui, sans-serif; outline: none; user-select: text; }
+  #url:focus { border-color: var(--accent); }
   body.loading #url { border-color: #fbbc04; }
+  #customBtns { display:flex; gap:4px; }
+  .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:10; }
+  .panel { position:absolute; top:10px; right:10px; bottom:10px; width:min(720px, calc(100% - 20px)); background:#181818; border:1px solid #333; border-radius:10px; padding:14px; overflow:auto; color:#eee; user-select:text; }
+  .panel h2 { margin:0 0 10px; }
+  .panel label { display:block; font-size:12px; color:#bbb; margin-top:8px; }
+  .panel input[type=text], .panel textarea, .panel select { width:100%; background:#2a2a2a; color:#fff; border:1px solid #444; padding:8px; border-radius:6px; }
+  .panel textarea { min-height:80px; font-family: Consolas, monospace; font-size:12px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .mod, .btnItem { border:1px solid #333; padding:8px; border-radius:8px; margin-top:8px; background:#202020; }
+  .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .actions button { width:auto; padding:8px 12px; background:#333; font-size:13px; }
+  .actions button.primary { background: var(--accent); color:#fff; }
+  .small { font-size:11px; color:#999; margin-top:8px; white-space:pre-wrap; }
 </style>
 </head>
 <body>
 <div class="toolbar">
-  <button data-action="back" title="Back (Alt+Left)">&#8592;</button>
-  <button data-action="forward" title="Forward (Alt+Right)">&#8594;</button>
-  <button data-action="reload" title="Reload (Ctrl+R)">&#8635;</button>
+  <button data-action="back" title="Back">&#8592;</button>
+  <button data-action="forward" title="Forward">&#8594;</button>
+  <button data-action="reload" title="Reload">&#8635;</button>
   <button data-action="home" title="Home">&#8962;</button>
-  <input id="url" type="text" spellcheck="false" autocomplete="off" aria-label="Address bar" title="Enter a URL or search terms">
-  <button id="go" class="wide" title="Go">Go</button>
-  <button data-action="zoom-out" title="Zoom out (Ctrl+-)">&#8722;</button>
-  <button data-action="zoom-in" title="Zoom in (Ctrl+=)">+</button>
-  <button data-action="devtools" class="wide" title="Developer tools (F12)">DevTools</button>
-  <button data-action="print" class="wide" title="Print (Ctrl+P)">Print</button>
+  <input id="url" type="text" spellcheck="false" autocomplete="off" aria-label="Address bar">
+  <button id="go" class="wide">Go</button>
+  <div id="customBtns"></div>
+  <button data-action="zoom-out" title="Zoom out">&#8722;</button>
+  <button data-action="zoom-in" title="Zoom in">+</button>
+  <button data-action="devtools" class="wide">DevTools</button>
+  <button data-action="settings" class="wide">Settings</button>
+</div>
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <h2>Rusor Settings</h2>
+    <div class="row"><div><label>Home URL</label><input id="homeUrl" type="text"></div><div><label>Search URL (%s)</label><input id="searchUrl" type="text"></div></div>
+    <label>Custom User Agent</label><input id="userAgent" type="text">
+    <div class="row"><div><label>Background</label><input id="bgColor" type="text"></div><div><label>Toolbar</label><input id="toolbarColor" type="text"></div><div><label>Accent</label><input id="accentColor" type="text"></div></div>
+    <div class="row"><div><label>Text</label><input id="textColor" type="text"></div><div><label>URL bar</label><input id="urlbarColor" type="text"></div><div><label>Zoom (0.5-3)</label><input id="zoom" type="text"></div></div>
+    <label><input id="jsEnabled" type="checkbox"> JavaScript enabled</label>
+    <label><input id="desktopMode" type="checkbox"> Desktop mode UA</label>
+    <label><input id="forceDark" type="checkbox"> Force dark</label>
+    <label>Blocked hosts (one per line)</label><textarea id="blockedHosts"></textarea>
+    <label>Global CSS</label><textarea id="customCss"></textarea>
+    <label>Mods</label><div id="mods"></div><button id="addMod" class="wide" style="margin-top:8px;width:auto;padding:8px;background:#333">Add Mod</button>
+    <label>Custom Buttons (action: js/url/home/reload/back/forward/settings/devtools)</label><div id="btns"></div><button id="addBtn" class="wide" style="margin-top:8px;width:auto;padding:8px;background:#333">Add Button</button>
+    <div class="actions">
+      <button class="primary" id="saveSettings">Save</button>
+      <button id="exportSettings">Export</button>
+      <button id="importSettings">Import</button>
+      <button id="resetSettings">Reset</button>
+      <button id="closeSettings">Close</button>
+    </div>
+    <div class="small" id="cfgPath"></div>
+    <label>Import JSON (paste then click Import)</label><textarea id="importArea" style="min-height:60px"></textarea>
+  </div>
 </div>
 <script>
 (function () {
   var input = document.getElementById('url');
   var back = document.querySelector('[data-action="back"]');
   var forward = document.querySelector('[data-action="forward"]');
-
-  function send(action, value) {
-    if (window.ipc) {
-      window.ipc.postMessage(JSON.stringify({ action: action, value: value || '' }));
-    }
+  var cfg = {};
+  function send(action, value) { if (window.ipc) window.ipc.postMessage(JSON.stringify({ action: action, value: value || '' })); }
+  function navigate() { var v = input.value.trim(); if (v) { send('navigate', v); input.blur(); } }
+  document.getElementById('go').onclick = navigate;
+  input.onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); navigate(); } };
+  document.querySelectorAll('[data-action]').forEach(function(el){ el.onclick=function(){ var a=el.getAttribute('data-action'); if(a==='settings') openSettings(); else send(a); }; });
+  window.setUrl = function(url){ if(document.activeElement!==input) input.value=url; };
+  window.setNavState = function(canBack, canForward){ back.disabled=!canBack; forward.disabled=!canForward; };
+  window.setLoading = function(loading){ document.body.classList.toggle('loading', loading); };
+  function applyTheme(c){
+    document.documentElement.style.setProperty('--bg', c.bg_color||'#202124');
+    document.documentElement.style.setProperty('--tb', c.toolbar_color||'#202124');
+    document.documentElement.style.setProperty('--accent', c.accent_color||'#dc2626');
+    document.documentElement.style.setProperty('--text', c.text_color||'#e8eaed');
+    document.documentElement.style.setProperty('--url', c.urlbar_color||'#303134');
   }
-
-  function navigate() {
-    var value = input.value.trim();
-    if (value) {
-      send('navigate', value);
-      input.blur();
-    }
-  }
-
-  document.getElementById('go').addEventListener('click', navigate);
-  input.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      navigate();
-    }
-  });
-  document.querySelectorAll('[data-action]').forEach(function (element) {
-    element.addEventListener('click', function () {
-      send(element.getAttribute('data-action'));
+  function renderCustomButtons(c){
+    var wrap=document.getElementById('customBtns'); wrap.innerHTML='';
+    (c.custom_buttons||[]).forEach(function(b){
+      var btn=document.createElement('button'); btn.className='wide'; btn.textContent=b.label||'Btn';
+      btn.onclick=function(){ send('custom-btn', JSON.stringify(b)); }; wrap.appendChild(btn);
     });
-  });
-
-  window.setUrl = function (url) {
-    if (document.activeElement !== input) {
-      input.value = url;
-    }
-  };
-  window.setNavState = function (canBack, canForward) {
-    back.disabled = !canBack;
-    forward.disabled = !canForward;
-  };
-  window.setLoading = function (loading) {
-    document.body.classList.toggle('loading', loading);
-  };
-
-  if (window.__initialUrl) {
-    input.value = window.__initialUrl;
   }
+  window.applyConfig = function(c){ cfg=c||{}; applyTheme(cfg); renderCustomButtons(cfg); document.getElementById('cfgPath').textContent='Config: '+(cfg._path||''); };
+  function modRow(m){
+    var d=document.createElement('div'); d.className='mod';
+    d.innerHTML='<div class="row"><div><label><input class="en" type="checkbox"> enabled</label></div><div><label>Name</label><input class="name" type="text"></div><div><label>Type</label><select class="type"><option>js</option><option>css</option></select></div><div><label>Run at</label><select class="run"><option>end</option><option>start</option></select></div></div><label>Match</label><input class="match" type="text"><label>Code</label><textarea class="code"></textarea><button class="del wide" style="width:auto;padding:6px;background:#444;margin-top:6px">Delete</button>';
+    d.querySelector('.en').checked=!!m.enabled; d.querySelector('.name').value=m.name||''; d.querySelector('.type').value=m.type||'js'; d.querySelector('.run').value=m.run_at||'end';
+    d.querySelector('.match').value=m.match_pat||'*'; d.querySelector('.code').value=m.code||''; d.querySelector('.del').onclick=function(){ d.remove(); };
+    d.dataset.id=m.id||('mod-'+Math.random()); return d;
+  }
+  function btnRow(b){
+    var d=document.createElement('div'); d.className='btnItem';
+    d.innerHTML='<div class="row"><div><label>Label</label><input class="label" type="text"></div><div><label>Action</label><select class="action"><option>js</option><option>url</option><option>home</option><option>reload</option><option>back</option><option>forward</option><option>settings</option><option>devtools</option></select></div></div><label>Value (JS/URL)</label><textarea class="value"></textarea><button class="del wide" style="width:auto;padding:6px;background:#444;margin-top:6px">Delete</button>';
+    d.querySelector('.label').value=b.label||''; d.querySelector('.action').value=b.action||'js'; d.querySelector('.value').value=b.value||''; d.querySelector('.del').onclick=function(){ d.remove(); };
+    d.dataset.id=b.id||('btn-'+Math.random()); return d;
+  }
+  function openSettings(){
+    var c=cfg||{};
+    ['homeUrl','searchUrl','userAgent','bgColor','toolbarColor','accentColor','textColor','urlbarColor','customCss'].forEach(function(k){ var el=document.getElementById(k); var map={homeUrl:'home_url',searchUrl:'search_url',userAgent:'user_agent',bgColor:'bg_color',toolbarColor:'toolbar_color',accentColor:'accent_color',textColor:'text_color',urlbarColor:'urlbar_color',customCss:'custom_css'}; el.value=c[map[k]]||''; });
+    document.getElementById('zoom').value=c.zoom||1; document.getElementById('jsEnabled').checked=!!c.js_enabled; document.getElementById('desktopMode').checked=!!c.desktop_mode; document.getElementById('forceDark').checked=!!c.force_dark;
+    document.getElementById('blockedHosts').value=(c.blocked_hosts||[]).join('\n');
+    var mods=document.getElementById('mods'); mods.innerHTML=''; (c.mods||[]).forEach(function(m){ mods.appendChild(modRow(m)); });
+    var btns=document.getElementById('btns'); btns.innerHTML=''; (c.custom_buttons||[]).forEach(function(b){ btns.appendChild(btnRow(b)); });
+    document.getElementById('overlay').style.display='block';
+  }
+  function collect(){
+    function gv(id){ return document.getElementById(id).value; }
+    return {
+      home_url: gv('homeUrl')||'https://www.google.com', search_url: gv('searchUrl')||'https://www.google.com/search?q=%s', user_agent: gv('userAgent'),
+      bg_color: gv('bgColor')||'#202124', toolbar_color: gv('toolbarColor')||'#202124', accent_color: gv('accentColor')||'#dc2626', text_color: gv('textColor')||'#e8eaed', urlbar_color: gv('urlbarColor')||'#303134',
+      zoom: Math.max(0.5, Math.min(3, parseFloat(gv('zoom'))||1)), js_enabled: document.getElementById('jsEnabled').checked, desktop_mode: document.getElementById('desktopMode').checked, force_dark: document.getElementById('forceDark').checked,
+      custom_css: document.getElementById('customCss').value, blocked_hosts: gv('blockedHosts').split(/\n+/).map(function(s){return s.trim();}).filter(Boolean),
+      mods: Array.from(document.querySelectorAll('#mods .mod')).map(function(d){ return {id:d.dataset.id, enabled:d.querySelector('.en').checked, name:d.querySelector('.name').value, type:d.querySelector('.type').value, run_at:d.querySelector('.run').value, match_pat:d.querySelector('.match').value||'*', code:d.querySelector('.code').value}; }),
+      custom_buttons: Array.from(document.querySelectorAll('#btns .btnItem')).map(function(d){ return {id:d.dataset.id, label:d.querySelector('.label').value, action:d.querySelector('.action').value, value:d.querySelector('.value').value}; })
+    };
+  }
+  document.getElementById('addMod').onclick=function(){ document.getElementById('mods').appendChild(modRow({enabled:true,name:'New mod',type:'js',run_at:'end',match_pat:'*',code:''})); };
+  document.getElementById('addBtn').onclick=function(){ document.getElementById('btns').appendChild(btnRow({label:'Btn',action:'js',value:''})); };
+  document.getElementById('saveSettings').onclick=function(){ send('save-config', JSON.stringify(collect())); document.getElementById('overlay').style.display='none'; };
+  document.getElementById('closeSettings').onclick=function(){ document.getElementById('overlay').style.display='none'; };
+  document.getElementById('resetSettings').onclick=function(){ send('reset-config'); document.getElementById('overlay').style.display='none'; };
+  document.getElementById('exportSettings').onclick=function(){ document.getElementById('importArea').value=JSON.stringify(collect(), null, 2); };
+  document.getElementById('importSettings').onclick=function(){ var t=document.getElementById('importArea').value.trim(); if(t) { send('import-config', t); document.getElementById('overlay').style.display='none'; } };
+  if (window.__initialUrl) input.value=window.__initialUrl;
 })();
 </script>
 </body>
