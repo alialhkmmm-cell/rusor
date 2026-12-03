@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#111111">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp">
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Rusor Settings" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" android:paddingBottom="12dp"/>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BBBBBB" android:textSize="12sp" android:paddingTop="8dp" android:text="Home URL"/>
+    <EditText android:id="@+id/homeUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="10dp" android:singleLine="true"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BBBBBB" android:textSize="12sp" android:paddingTop="8dp" android:text="Search URL (%s = query)"/>
+    <EditText android:id="@+id/searchUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="10dp" android:singleLine="true"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BBBBBB" android:textSize="12sp" android:paddingTop="8dp" android:text="Custom User Agent (empty = default)"/>
+    <EditText android:id="@+id/userAgent" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="10dp" android:singleLine="true"/>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BBBBBB" android:textSize="12sp" android:paddingTop="8dp" android:text="Theme Colors (hex)"/>
+    <EditText android:id="@+id/bgColor" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="10dp" android:singleLine="true" android:hint="Background #111111"/>
+    <EditText android:id="@+id/toolbarColor" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="10dp" android:singleLine="true" android:hint="Toolbar #1B1B1B"/>
+    <EditText android:id="@+id/accentColor" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="10dp" android:singleLine="true" android:hint="Accent #DC2626"/>
+    <EditText android:id="@+id/textColor" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="10dp" android:singleLine="true" android:hint="Text #FFFFFF"/>
+    <EditText android:id="@+id/urlBarColor" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="10dp" android:singleLine="true" android:hint="URL bar #2A2A2A"/>
+
+    <CheckBox android:id="@+id/jsEnabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="JavaScript enabled" android:textColor="#FFFFFF"/>
+    <CheckBox android:id="@+id/domStorage" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="DOM storage enabled" android:textColor="#FFFFFF"/>
+    <CheckBox android:id="@+id/desktopMode" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Desktop mode" android:textColor="#FFFFFF"/>
+    <CheckBox android:id="@+id/forceDark" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Force dark (WebView)" android:textColor="#FFFFFF"/>
+    <CheckBox android:id="@+id/showProgress" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Show progress bar" android:textColor="#FFFFFF"/>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BBBBBB" android:textSize="12sp" android:paddingTop="8dp" android:text="Global Custom CSS"/>
+    <EditText android:id="@+id/customCss" android:layout_width="match_parent" android:layout_height="120dp" android:gravity="top" android:inputType="textMultiLine" android:background="#2A2A2A" android:textColor="#FFFFFF" android:textColorHint="#888888" android:padding="8dp" android:hint="body { ... }" android:textSize="12sp"/>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BBBBBB" android:textSize="12sp" android:paddingTop="8dp" android:text="Mods (JS/CSS, match URL pattern, * = all)"/>
+    <LinearLayout android:id="@+id/modsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+    <Button android:id="@+id/addModBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Add Mod" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="12dp">
+        <Button android:id="@+id/exportBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Export"/>
+        <Button android:id="@+id/importBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Import"/>
+    </LinearLayout>
+    <Button android:id="@+id/saveBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save" android:layout_marginTop="8dp"/>
+    <Button android:id="@+id/resetBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reset defaults" android:layout_marginTop="4dp"/>
+    <TextView android:id="@+id/configPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#888888" android:textSize="11sp" android:paddingTop="8dp"/>
+</LinearLayout>
+</ScrollView>

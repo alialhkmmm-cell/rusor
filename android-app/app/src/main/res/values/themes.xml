@@ -1,7 +1,24 @@
 <resources>
+    <string name="app_name">Rusor</string>
     <style name="Theme.Rusor" parent="android:Theme.DeviceDefault.NoActionBar">
         <item name="android:statusBarColor">#111111</item>
         <item name="android:navigationBarColor">#111111</item>
         <item name="android:windowBackground">#111111</item>
+    </style>
+    <style name="Label">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#BBBBBB</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:paddingTop">8dp</item>
+    </style>
+    <style name="Field">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">#2A2A2A</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColorHint">#888888</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:singleLine">true</item>
     </style>
 </resources>

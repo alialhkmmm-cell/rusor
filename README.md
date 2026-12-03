@@ -5,23 +5,23 @@
 </p>
 
 <p align="center">
-  <strong>A lightweight desktop browser written in Rust.</strong><br>
-  Real web rendering. Native OS web engine. No Electron.
+  <strong>A lightweight, wildly customizable browser written in Rust + Kotlin.</strong><br>
+  Real web rendering. Native OS web engine. No Electron. Mods and themes built in.
 </p>
 
 <p align="center">
   <a href="https://github.com/alialhkmmm-cell/rusor/releases/latest"><img src="https://img.shields.io/github/v/release/alialhkmmm-cell/rusor?display_name=tag&style=for-the-badge&color=dc2626" alt="Release"></a>
   <a href="https://github.com/alialhkmmm-cell/rusor/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/alialhkmmm-cell/rusor/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"></a>
   <img src="https://img.shields.io/badge/Rust-1.92%2B-black?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
-  <img src="https://img.shields.io/badge/Windows-WebView2-dc2626?style=for-the-badge" alt="Windows WebView2">
+  <img src="https://img.shields.io/badge/Android-WebView-dc2626?style=for-the-badge&logo=android&logoColor=white" alt="Android">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-black?style=for-the-badge" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/alialhkmmm-cell/rusor/releases/latest"><strong>Download</strong></a> ·
-  <a href="#features">Features</a> ·
-  <a href="#build">Build</a> ·
-  <a href="#why-rusor">Why Rusor</a>
+  <a href="https://github.com/alialhkmmm-cell/rusor/releases/latest"><strong>Download</strong></a> �
+  <a href="#android-customization">Android Customization</a> �
+  <a href="#mods">Mods</a> �
+  <a href="#build">Build</a>
 </p>
 
 <p align="center">
@@ -32,74 +32,94 @@
 
 An Android WebView version is in ndroid-app/ and released as usor-android.apk on GitHub Releases.
 
+### Android Customization
+
+Open **Settings** in the app to customize everything:
+
+| Setting | What it does |
+| --- | --- |
+| Home/Search URL | Set your own home page and search engine (%s query placeholder) |
+| Theme colors | Background, toolbar, accent, text, URL bar (hex colors) |
+| User agent | Custom UA string, or Desktop mode toggle |
+| Toggles | JavaScript, DOM storage, force dark, progress bar |
+| Global CSS | Inject your own CSS into every page |
+| Mods | Add JS/CSS mods with URL match patterns, enable/disable per mod |
+| Import/Export | Save/load full config as JSON for sharing or backup |
+
+### Mods
+
+Mods are small JS or CSS snippets injected into matching pages.
+
+- **Type**: js or css
+- **Match**: * for all pages, or patterns like https://example.com/*
+- **Enable/disable**: toggle mods without deleting them
+- **Import/Export**: config JSON includes all mods, so mod packs can be shared as files
+
+Example JS mod (hide a page element):
+`js
+document.querySelectorAll('.ad,.banner').forEach(e => e.remove());
+`
+
+Example CSS mod:
+`css
+body { font-family: system-ui !important; }
+`
+
 ## Why Rusor
 
-Rusor is a small, honest browser: a clean Rust shell on top of the operating system's web engine. It starts fast, has a tiny codebase, and gives you a real browser UI you can read, hack, and ship.
+Rusor is a small, honest browser: a clean native shell on top of the operating system's web engine. It starts fast, has a readable codebase, and is built to be hacked on.
 
-- **Rust-native** — built with `tao` + `wry`, no Electron, no bundled Chromium.
-- **Real web compatibility** — uses WebView2/WebKit/WKWebView, so modern sites work.
-- **Small and readable** — the whole browser is plain Rust + a tiny HTML toolbar.
-- **Clean launch** — release builds open as a browser window only, no console window.
+- **Native** - Rust/wry on desktop, Kotlin/WebView on Android. No Electron.
+- **Real web compatibility** - uses WebView2/WebKit/WKWebView/WebView.
+- **Customizable** - theme colors, UA, home/search, global CSS, and mods.
+- **Open** - mod/config format is plain JSON; code is MIT.
 
-## Features
+## Desktop Features
 
 | Feature | Details |
 | --- | --- |
 | Navigation | Back, forward, reload, home |
 | Address bar | URL entry, domain normalization, Google search fallback |
-| Tabs-lite flow | Popups open in the current window |
 | Page state | Live title, loading indicator, back/forward state |
 | Controls | Zoom in/out/reset, fullscreen, print, DevTools |
-| Shortcuts | `Ctrl+L`, `Ctrl+R`, `F5`, `Alt+Left/Right`, `F12`, `Ctrl+P`, `Ctrl+=/-/0`, `F11` |
+| Shortcuts | Ctrl+L, Ctrl+R, F5, Alt+Left/Right, F12, Ctrl+P, Ctrl+=/-/0, F11 |
 
 ## Build
 
 ### Windows
 
-```powershell
+`powershell
 cargo build --release
 .\target\release\rusor.exe
-```
+`
 
 Requires Rust 1.92+, WebView2 Runtime, and Visual Studio Build Tools (C++ workload).
 
-### Linux
+### Android
 
-```bash
-sudo apt install libwebkit2gtk-4.1-dev  # Debian/Ubuntu
+`ash
+cd android-app
+./gradlew assembleDebug
+`
+
+Requires JDK 17 and Android SDK (platform 34, build-tools 34.0.0). APK output: pp/build/outputs/apk/debug/app-debug.apk. CI builds and attaches usor-android.apk to releases.
+
+### Linux/macOS
+
+`ash
 cargo build --release
 ./target/release/rusor
-```
-
-### macOS
-
-```bash
-cargo build --release
-./target/release/rusor
-```
+`
 
 ## Project layout
 
-```text
+`	ext
 assets/        icon and screenshot
-src/main.rs    browser window, navigation, shortcuts, webview wiring
-src/chrome.html toolbar UI
-build.rs       Windows exe icon/resource
-```
-
-## Roadmap
-
-- [ ] Tabs
-- [ ] Bookmarks
-- [ ] History
-- [ ] Downloads
-- [ ] Private mode
-- [ ] Custom search engine/settings
-
-## Contributing
-
-Issues and PRs are welcome. If you want Rusor to grow, the highest-impact contributions are tabs, bookmarks, downloads, and cross-platform polish.
+src/           desktop Rust browser (tao + wry)
+android-app/   Android WebView browser, settings, mods
+.github/       CI and release workflows
+`
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

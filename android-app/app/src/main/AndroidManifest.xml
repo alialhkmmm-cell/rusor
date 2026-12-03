@@ -7,6 +7,7 @@
         android:label="Rusor"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Rusor">
         <activity
             android:name=".MainActivity"
@@ -17,5 +18,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".SettingsActivity" android:exported="false" android:label="Rusor Settings" />
     </application>
 </manifest>
