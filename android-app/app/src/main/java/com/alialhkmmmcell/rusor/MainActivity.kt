@@ -11,6 +11,7 @@ import android.view.inputmethod.EditorInfo
 import android.webkit.*
 import android.widget.*
 import android.net.Uri
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
