@@ -64,21 +64,41 @@ impl Default for Config {
 }
 
 pub fn config_path() -> PathBuf {
-    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("Rusor").join("config.json")
+    dirs::config_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("Rusor")
+        .join("config.json")
 }
 
 pub fn load() -> Config {
     let p = config_path();
-    let mut cfg: Config = fs::read_to_string(&p).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
-    if cfg.zoom < 0.5 { cfg.zoom = 0.5; }
-    if cfg.zoom > 3.0 { cfg.zoom = 3.0; }
-    if cfg.home_url.trim().is_empty() { cfg.home_url = "https://www.google.com".into(); }
-    if cfg.search_url.trim().is_empty() { cfg.search_url = "https://www.google.com/search?q=%s".into(); }
+    let mut cfg: Config = fs::read_to_string(&p)
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default();
+    if cfg.zoom < 0.5 {
+        cfg.zoom = 0.5;
+    }
+    if cfg.zoom > 3.0 {
+        cfg.zoom = 3.0;
+    }
+    if cfg.home_url.trim().is_empty() {
+        cfg.home_url = "https://www.google.com".into();
+    }
+    if cfg.search_url.trim().is_empty() {
+        cfg.search_url = "https://www.google.com/search?q=%s".into();
+    }
     cfg
 }
 
 pub fn save(cfg: &Config) -> Result<(), String> {
     let p = config_path();
-    if let Some(parent) = p.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
-    fs::write(&p, serde_json::to_string_pretty(cfg).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+    if let Some(parent) = p.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(
+        &p,
+        serde_json::to_string_pretty(cfg).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())
 }
