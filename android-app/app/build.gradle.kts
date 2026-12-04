@@ -9,8 +9,8 @@ android {
         applicationId = "com.alialhkmmmcell.rusor"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.1.10"
+        versionCode = 20
+        versionName = "2.0.0"
     }
     buildTypes {
         release {

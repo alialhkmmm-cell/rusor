@@ -69,7 +69,12 @@ pub fn config_path() -> PathBuf {
 
 pub fn load() -> Config {
     let p = config_path();
-    fs::read_to_string(&p).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+    let mut cfg: Config = fs::read_to_string(&p).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+    if cfg.zoom < 0.5 { cfg.zoom = 0.5; }
+    if cfg.zoom > 3.0 { cfg.zoom = 3.0; }
+    if cfg.home_url.trim().is_empty() { cfg.home_url = "https://www.google.com".into(); }
+    if cfg.search_url.trim().is_empty() { cfg.search_url = "https://www.google.com/search?q=%s".into(); }
+    cfg
 }
 
 pub fn save(cfg: &Config) -> Result<(), String> {

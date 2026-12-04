@@ -113,7 +113,7 @@
     var wrap=document.getElementById('customBtns'); wrap.innerHTML='';
     (c.custom_buttons||[]).forEach(function(b){ var btn=document.createElement('button'); btn.className='wide'; btn.textContent=b.label||'Btn'; btn.onclick=function(){ send('custom-btn', JSON.stringify(b)); }; wrap.appendChild(btn); });
   }
-  window.applyConfig = function(c){ cfg=c||{}; applyTheme(cfg); renderCustomButtons(cfg); document.getElementById('cfgPath').textContent='Config file: '+(cfg._path||''); };
+  window.applyConfig = function(c){ cfg=c||{}; applyTheme(cfg); renderCustomButtons(cfg); document.getElementById('cfgPath').textContent='Config file: '+(cfg._path||''); document.getElementById('ver').textContent=cfg._version?('v'+cfg._version):''; };
   function modRow(m){ var d=document.createElement('div'); d.className='mod';
     d.innerHTML='<div class="grid"><div><label class="check"><input class="en" type="checkbox"> Enabled</label></div><div><label>Name</label><input class="name" type="text"></div><div><label>Type</label><select class="type"><option>js</option><option>css</option></select></div><div><label>Run at</label><select class="run"><option>end</option><option>start</option></select></div></div><label>Match</label><input class="match" type="text"><label>Code</label><textarea class="code"></textarea><button class="del add" style="margin-top:8px;background:#3a2222">Delete Mod</button>';
     d.querySelector('.en').checked=!!m.enabled; d.querySelector('.name').value=m.name||''; d.querySelector('.type').value=m.type||'js'; d.querySelector('.run').value=m.run_at||'end';

@@ -19,6 +19,7 @@ use wry::{
 const TOOLBAR_HEIGHT: u32 = 56;
 const MIN_ZOOM: f64 = 0.5;
 const MAX_ZOOM: f64 = 3.0;
+const APP_VERSION: &str = "2.0.0";
 
 enum Command {
     Navigate(String), Back, Forward, Reload, Home, FocusUrl, DevTools, Print,
@@ -36,7 +37,7 @@ fn js_quote(value: &str) -> String {
     let mut out = String::with_capacity(value.len() + 2);
     out.push('"');
     for ch in value.chars() {
-        match ch { '"' => out.push_str("\\\""), '\\' => out.push_str("\\\\"), '\n' => out.push_str("\\n"), '\r' => out.push_str("\\r"), _ => out.push(ch) }
+        match ch { '"' => out.push_str("\\\""), '\\' => out.push_str("\\\\"), '\n' => out.push_str("\\n"), '\r' => out.push_str("\\r"), '\t' => out.push_str("\\t"), c if c.is_control() => out.push(' '), _ => out.push(ch) }
     }
     out.push('"'); out
 }
@@ -48,6 +49,21 @@ fn percent_encode(value: &str) -> String {
         else { out.push_str(&format!("%{:02X}", b)); }
     }
     out
+}
+
+fn host_of(url: &str) -> String {
+    let no_scheme = url.split("://").nth(1).unwrap_or(url);
+    let host_port = no_scheme.split('/').next().unwrap_or(no_scheme);
+    host_port.split('@').last().unwrap_or(host_port).split(':').next().unwrap_or("").trim().trim_end_matches('.').to_ascii_lowercase()
+}
+
+fn is_blocked(url: &str, cfg: &Config) -> bool {
+    let host = host_of(url);
+    if host.is_empty() { return false; }
+    cfg.blocked_hosts.iter().any(|h| {
+        let h = h.trim().trim_end_matches('.').to_ascii_lowercase();
+        !h.is_empty() && (host == h || host.ends_with(&format!(".{h}")))
+    })
 }
 
 fn normalize_url(input: &str, cfg: &Config) -> String {
@@ -70,7 +86,7 @@ fn ipc_handler(proxy: EventLoopProxy<Command>) -> impl Fn(Request<String>) + 'st
             "focus-url" => Some(Command::FocusUrl), "devtools" => Some(Command::DevTools),
             "print" => Some(Command::Print), "zoom-in" => Some(Command::ZoomIn),
             "zoom-out" => Some(Command::ZoomOut), "zoom-reset" => Some(Command::ZoomReset),
-            "fullscreen" => Some(Command::Fullscreen), "settings" => Some(Command::FocusUrl), // handled in chrome
+            "fullscreen" => Some(Command::Fullscreen),
             "save-config" => Some(Command::SaveConfig(value)),
             "import-config" => Some(Command::ImportConfig(value)),
             "reset-config" => Some(Command::ResetConfig),
@@ -83,8 +99,42 @@ fn ipc_handler(proxy: EventLoopProxy<Command>) -> impl Fn(Request<String>) + 'st
 
 fn push_config_to_chrome(chrome: &WebView, cfg: &Config) {
     let mut v = serde_json::to_value(cfg).unwrap_or(Value::Null);
-    if let Some(o) = v.as_object_mut() { o.insert("_path".into(), Value::String(config::config_path().display().to_string())); }
+    if let Some(o) = v.as_object_mut() {
+        o.insert("_path".into(), Value::String(config::config_path().display().to_string()));
+        o.insert("_version".into(), Value::String(APP_VERSION.into()));
+    }
     let _ = chrome.evaluate_script(&format!("window.applyConfig({});", v));
+}
+
+fn pat_match(pat: &str, url: &str) -> bool {
+    let pat = pat.trim();
+    if pat == "*" || pat.is_empty() { return true; }
+    // glob: * matches any chars
+    let mut rx = String::from("^");
+    for ch in pat.chars() {
+        match ch {
+            '*' => rx.push_str(".*"),
+            '.'|'+'|'?'|'|'|'(' |')'|'['|']'|'{'|'}'|'^'|'$'|'\\' => { rx.push('\\'); rx.push(ch); },
+            _ => rx.push(ch),
+        }
+    }
+    rx.push('$');
+    // no regex crate; do manual glob match
+    glob_match(pat, url)
+}
+
+fn glob_match(pat: &str, text: &str) -> bool {
+    let p: Vec<char> = pat.chars().collect();
+    let t: Vec<char> = text.chars().collect();
+    let (mut pi, mut ti, mut star, mut match_ti) = (0usize, 0usize, None, 0usize);
+    while ti < t.len() {
+        if pi < p.len() && (p[pi] == '?' || p[pi] == t[ti]) { pi += 1; ti += 1; }
+        else if pi < p.len() && p[pi] == '*' { star = Some(pi); pi += 1; match_ti = ti; }
+        else if let Some(s) = star { pi = s + 1; match_ti += 1; ti = match_ti; }
+        else { return false; }
+    }
+    while pi < p.len() && p[pi] == '*' { pi += 1; }
+    pi == p.len()
 }
 
 fn inject_mods(content: &WebView, cfg: &Config, url: &str, phase: &str) {
@@ -94,8 +144,11 @@ fn inject_mods(content: &WebView, cfg: &Config, url: &str, phase: &str) {
         if !cfg.custom_css.trim().is_empty() { css.push_str(&cfg.custom_css); css.push('\n'); }
         for m in &cfg.mods { if m.enabled && m.r#type == "css" && pat_match(&m.match_pat, url) { css.push_str(&m.code); css.push('\n'); } }
         if !css.is_empty() {
-            let js = format!("(function(){{var s=document.getElementById('__rusor_css');if(!s){{s=document.createElement('style');s.id='__rusor_css';(document.head||document.documentElement).appendChild(s);}}s.textContent={};}})();", js_quote(&css));
+            let js = format!("(function(){{try{{var s=document.getElementById('__rusor_css');if(!s){{s=document.createElement('style');s.id='__rusor_css';(document.head||document.documentElement).appendChild(s);}}s.textContent={};}}catch(e){{}}}})();", js_quote(&css));
             let _ = content.evaluate_script(&js);
+        }
+        if cfg.force_dark {
+            let _ = content.evaluate_script("(function(){try{var m=document.querySelector('meta[name=color-scheme]');if(!m){m=document.createElement('meta');m.name='color-scheme';(document.head||document.documentElement).appendChild(m);}m.content='dark';document.documentElement.style.colorScheme='dark';}catch(e){}})();");
         }
     }
     for m in &cfg.mods {
@@ -106,57 +159,57 @@ fn inject_mods(content: &WebView, cfg: &Config, url: &str, phase: &str) {
     }
 }
 
-fn pat_match(pat: &str, url: &str) -> bool {
-    if pat == "*" || pat.is_empty() { return true; }
-    let mut rx = String::from("^");
-    for ch in pat.chars() { match ch { '*' => rx.push_str(".*"), '.'|'+'|'?'|'|'|'(' |')'|'['|']'|'{'|'}'|'^'|'$'|'\\' => { rx.push('\\'); rx.push(ch); }, _ => rx.push(ch) } }
-    rx.push('$');
-    // simple glob via regex not in deps; fallback: prefix/suffix
-    if pat.ends_with('*') { return url.starts_with(&pat[..pat.len()-1]); }
-    url == pat
+fn nav_to(content: &WebView, chrome: &WebView, cfg: &Config, raw: &str) {
+    let url = normalize_url(raw, cfg);
+    if is_blocked(&url, cfg) {
+        let msg = format!("Blocked by Rusor: {}", host_of(&url));
+        let html = format!("data:text/html,{}", percent_encode(&format!("<html><body style='background:#111;color:#eee;font-family:sans-serif;padding:40px'><h2>Blocked</h2><p>{}</p></body></html>", msg)));
+        let _ = content.load_url(&html);
+        let _ = chrome.evaluate_script(&format!("window.setUrl({});", js_quote(&url)));
+        return;
+    }
+    let _ = content.load_url(&url);
+    let _ = chrome.evaluate_script(&format!("window.setUrl({});", js_quote(&url)));
 }
 
 fn apply_command(browser: &mut Browser, command: Command) {
     let Browser { window, chrome, content, zoom, cfg, .. } = browser;
     match command {
-        Command::Navigate(raw) => {
-            let url = normalize_url(&raw, cfg);
-            let _ = content.load_url(&url);
-            let _ = chrome.evaluate_script(&format!("window.setUrl({});", js_quote(&url)));
-        }
+        Command::Navigate(raw) => { nav_to(content, chrome, cfg, &raw); }
         Command::Back => { let _ = content.go_back(); }
         Command::Forward => { let _ = content.go_forward(); }
         Command::Reload => { let _ = content.reload(); }
-        Command::Home => { let _ = content.load_url(&cfg.home_url); let _ = chrome.evaluate_script(&format!("window.setUrl({});", js_quote(&cfg.home_url))); }
+        Command::Home => { nav_to(content, chrome, cfg, &cfg.home_url.clone()); }
         Command::FocusUrl => { let _ = chrome.evaluate_script("document.getElementById('url').focus(); document.getElementById('url').select();"); }
         Command::DevTools => content.open_devtools(),
         Command::Print => { let _ = content.print(); }
-        Command::ZoomIn => { *zoom = (*zoom + 0.1).min(MAX_ZOOM); cfg.zoom = *zoom; let _ = content.zoom(*zoom); }
-        Command::ZoomOut => { *zoom = (*zoom - 0.1).max(MIN_ZOOM); cfg.zoom = *zoom; let _ = content.zoom(*zoom); }
-        Command::ZoomReset => { *zoom = 1.0; cfg.zoom = 1.0; let _ = content.zoom(*zoom); }
+        Command::ZoomIn => { *zoom = (*zoom + 0.1).min(MAX_ZOOM); cfg.zoom = *zoom; let _ = content.zoom(*zoom); let _ = config::save(cfg); }
+        Command::ZoomOut => { *zoom = (*zoom - 0.1).max(MIN_ZOOM); cfg.zoom = *zoom; let _ = content.zoom(*zoom); let _ = config::save(cfg); }
+        Command::ZoomReset => { *zoom = 1.0; cfg.zoom = 1.0; let _ = content.zoom(*zoom); let _ = config::save(cfg); }
         Command::Fullscreen => { if window.fullscreen().is_some() { window.set_fullscreen(None); } else { window.set_fullscreen(Some(Fullscreen::Borderless(None))); } }
         Command::Loading(loading) => { let _ = chrome.evaluate_script(&format!("window.setLoading({loading});")); }
         Command::PageFinished(url) => {
+            if is_blocked(&url, cfg) { return; }
             inject_mods(content, cfg, &url, "end");
             let _ = chrome.evaluate_script(&format!("window.setUrl({});", js_quote(&url)));
             let can_back = content.can_go_back().unwrap_or(false);
             let can_forward = content.can_go_forward().unwrap_or(false);
             let _ = chrome.evaluate_script(&format!("window.setNavState({can_back}, {can_forward});"));
         }
-        Command::Title(title) => { if title.is_empty() { window.set_title("Rusor"); } else { window.set_title(&format!("{title} - Rusor")); } }
+        Command::Title(title) => { if title.is_empty() { window.set_title(&format!("Rusor {APP_VERSION}")); } else { window.set_title(&format!("{title} - Rusor")); } }
         Command::SaveConfig(json) => {
-            if let Ok(new_cfg) = serde_json::from_str::<Config>(&json) { *cfg = new_cfg; let _ = config::save(cfg); *zoom = cfg.zoom; let _ = content.zoom(*zoom); push_config_to_chrome(chrome, cfg); let _ = content.reload(); }
+            if let Ok(new_cfg) = serde_json::from_str::<Config>(&json) { *cfg = new_cfg; let _ = config::save(cfg); *zoom = cfg.zoom.clamp(MIN_ZOOM, MAX_ZOOM); let _ = content.zoom(*zoom); push_config_to_chrome(chrome, cfg); let _ = content.reload(); }
         }
         Command::ImportConfig(json) => {
-            if let Ok(new_cfg) = serde_json::from_str::<Config>(&json) { *cfg = new_cfg; let _ = config::save(cfg); *zoom = cfg.zoom; let _ = content.zoom(*zoom); push_config_to_chrome(chrome, cfg); let _ = content.load_url(&cfg.home_url); }
+            if let Ok(new_cfg) = serde_json::from_str::<Config>(&json) { *cfg = new_cfg; let _ = config::save(cfg); *zoom = cfg.zoom.clamp(MIN_ZOOM, MAX_ZOOM); let _ = content.zoom(*zoom); push_config_to_chrome(chrome, cfg); nav_to(content, chrome, cfg, &cfg.home_url.clone()); }
         }
-        Command::ResetConfig => { *cfg = Config::default(); let _ = config::save(cfg); *zoom = cfg.zoom; push_config_to_chrome(chrome, cfg); let _ = content.load_url(&cfg.home_url); }
+        Command::ResetConfig => { *cfg = Config::default(); let _ = config::save(cfg); *zoom = cfg.zoom; push_config_to_chrome(chrome, cfg); nav_to(content, chrome, cfg, &cfg.home_url.clone()); }
         Command::CustomBtn(json) => {
             if let Ok(b) = serde_json::from_str::<config::CustomButton>(&json) {
                 match b.action.as_str() {
-                    "js" => { let js = format!("(function(){{try{{{}\n}}catch(e){{console.error(e);}}}})();", b.value); let _ = content.evaluate_script(&js); }
-                    "url" => { let _ = content.load_url(&b.value); }
-                    "home" => { let _ = content.load_url(&cfg.home_url); }
+                    "js" => { if cfg.js_enabled { let js = format!("(function(){{try{{{}\n}}catch(e){{console.error(e);}}}})();", b.value); let _ = content.evaluate_script(&js); } }
+                    "url" => { nav_to(content, chrome, cfg, &b.value); }
+                    "home" => { nav_to(content, chrome, cfg, &cfg.home_url.clone()); }
                     "reload" => { let _ = content.reload(); }
                     "back" => { let _ = content.go_back(); }
                     "forward" => { let _ = content.go_forward(); }
@@ -197,7 +250,7 @@ fn main() {
     let event_loop = EventLoopBuilder::<Command>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
-    let mut window_builder = WindowBuilder::new().with_title("Rusor").with_inner_size(LogicalSize::new(1280.0, 800.0));
+    let mut window_builder = WindowBuilder::new().with_title(&format!("Rusor {APP_VERSION}")).with_inner_size(LogicalSize::new(1280.0, 800.0));
     if let Some(icon) = load_icon() { window_builder = window_builder.with_window_icon(Some(icon)); }
     let window = window_builder.build(&event_loop).expect("failed to create window");
 
@@ -237,7 +290,7 @@ fn main() {
         .build_as_child(&window)
         .expect("failed to create content webview");
 
-    let mut browser = Some(Browser { window, chrome, content, modifiers: ModifiersState::empty(), zoom: cfg.zoom, cfg });
+    let mut browser = Some(Browser { window, chrome, content, modifiers: ModifiersState::empty(), zoom: cfg.zoom.clamp(MIN_ZOOM, MAX_ZOOM), cfg });
     if let Some(b) = browser.as_ref() { push_config_to_chrome(&b.chrome, &b.cfg); let _ = b.content.zoom(b.zoom); let _ = b.chrome.evaluate_script("window.setNavState(false,false);"); }
 
     event_loop.run(move |event, _, control_flow| {
