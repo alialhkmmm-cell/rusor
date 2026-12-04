@@ -17,7 +17,7 @@ class SettingsActivity : Activity() {
     private val modViews = mutableListOf<ModRow>()
     private val btnViews = mutableListOf<BtnRow>()
 
-    data class ModRow(val enabled: CheckBox, val name: EditText, val type: Spinner, val runAt: Spinner, val match: EditText, val code: EditText, val id: String)
+    data class ModRow(val enabled: CheckBox, val name: EditText, val type: Spinner, val runAt: Spinner, val match: EditText, val code: EditText, val perms: EditText, val id: String)
     data class BtnRow(val label: EditText, val action: Spinner, val value: EditText, val id: String)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,7 +27,7 @@ class SettingsActivity : Activity() {
         modsContainer = findViewById(R.id.modsContainer)
         btnsContainer = findViewById(R.id.btnsContainer)
         bind()
-        findViewById<Button>(R.id.addModBtn).setOnClickListener { addModRow(Mod(UUID.randomUUID().toString(), "New mod", "js", "", true, "*", "end")) }
+        findViewById<Button>(R.id.addModBtn).setOnClickListener { addModRow(Mod(UUID.randomUUID().toString(), "New mod", "js", "", true, "*", "end", mutableListOf("dom"))) }
         findViewById<Button>(R.id.addBtnBtn).setOnClickListener { addBtnRow(CustomButton(UUID.randomUUID().toString(), "Btn", "js", "")) }
         findViewById<Button>(R.id.saveBtn).setOnClickListener { saveAndClose() }
         findViewById<Button>(R.id.resetBtn).setOnClickListener {
@@ -42,21 +42,16 @@ class SettingsActivity : Activity() {
 
     private fun bind() {
         fun set(id: Int, v: String) { findViewById<EditText>(id).setText(v) }
-        set(R.id.homeUrl, cfg.homeUrl); set(R.id.searchUrl, cfg.searchUrl); set(R.id.userAgent, cfg.userAgent)
+        set(R.id.appDisplayName, cfg.appDisplayName); set(R.id.homeUrl, cfg.homeUrl); set(R.id.searchUrl, cfg.searchUrl); set(R.id.userAgent, cfg.userAgent)
         set(R.id.bgColor, cfg.bgColor); set(R.id.toolbarColor, cfg.toolbarColor); set(R.id.accentColor, cfg.accentColor)
         set(R.id.textColor, cfg.textColor); set(R.id.urlBarColor, cfg.urlBarColor); set(R.id.customCss, cfg.customCss)
-        set(R.id.blockedHosts, cfg.blockedHosts.joinToString("\n")); set(R.id.textZoom, cfg.textZoom.toString())
-        findViewById<CheckBox>(R.id.jsEnabled).isChecked = cfg.javaScriptEnabled
-        findViewById<CheckBox>(R.id.domStorage).isChecked = cfg.domStorageEnabled
-        findViewById<CheckBox>(R.id.desktopMode).isChecked = cfg.desktopMode
-        findViewById<CheckBox>(R.id.forceDark).isChecked = cfg.forceDark
-        findViewById<CheckBox>(R.id.showProgress).isChecked = cfg.showProgress
-        findViewById<CheckBox>(R.id.thirdPartyCookies).isChecked = cfg.thirdPartyCookies
-        findViewById<CheckBox>(R.id.allowFileAccess).isChecked = cfg.allowFileAccess
-        findViewById<CheckBox>(R.id.allowMixedContent).isChecked = cfg.allowMixedContent
-        findViewById<CheckBox>(R.id.showHomeBtn).isChecked = cfg.showHomeBtn
-        findViewById<CheckBox>(R.id.showReloadBtn).isChecked = cfg.showReloadBtn
-        findViewById<CheckBox>(R.id.showForwardBtn).isChecked = cfg.showForwardBtn
+        set(R.id.blockedHosts, cfg.blockedHosts.joinToString("\n")); set(R.id.textZoom, cfg.textZoom.toString()); set(R.id.toolbarPosition, cfg.toolbarPosition)
+        fun cb(id:Int, v:Boolean){ findViewById<CheckBox>(id).isChecked=v }
+        cb(R.id.jsEnabled,cfg.javaScriptEnabled); cb(R.id.domStorage,cfg.domStorageEnabled); cb(R.id.desktopMode,cfg.desktopMode); cb(R.id.forceDark,cfg.forceDark)
+        cb(R.id.showProgress,cfg.showProgress); cb(R.id.thirdPartyCookies,cfg.thirdPartyCookies); cb(R.id.allowFileAccess,cfg.allowFileAccess); cb(R.id.allowMixedContent,cfg.allowMixedContent)
+        cb(R.id.allowDownloads,cfg.allowDownloads); cb(R.id.allowCamera,cfg.allowCamera); cb(R.id.allowMic,cfg.allowMic); cb(R.id.allowLocation,cfg.allowLocation)
+        cb(R.id.showBackBtn,cfg.showBackBtn); cb(R.id.showForwardBtn,cfg.showForwardBtn); cb(R.id.showReloadBtn,cfg.showReloadBtn); cb(R.id.showHomeBtn,cfg.showHomeBtn); cb(R.id.showSettingsBtn,cfg.showSettingsBtn)
+        cb(R.id.extensionApiEnabled,cfg.extensionApiEnabled); cb(R.id.modSandboxWarnings,cfg.modSandboxWarnings)
         modsContainer.removeAllViews(); modViews.clear(); cfg.mods.forEach { addModRow(it) }
         btnsContainer.removeAllViews(); btnViews.clear(); cfg.customButtons.forEach { addBtnRow(it) }
     }
@@ -76,9 +71,10 @@ class SettingsActivity : Activity() {
         val type = Spinner(this).apply { adapter = ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, listOf("js","css")); setSelection(if (m.type=="css") 1 else 0) }
         val runAt = Spinner(this).apply { adapter = ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, listOf("end","start")); setSelection(if (m.runAt=="start") 1 else 0) }
         val match = styledEdit("Match pattern (* or https://.../*)", m.match)
+        val perms = styledEdit("Permissions (comma): dom,storage,network", m.permissions.joinToString(","))
         val code = styledEdit("JS/CSS code", m.code, false).apply { minLines = 3; gravity = android.view.Gravity.TOP }
-        box.addView(top); box.addView(type); box.addView(runAt); box.addView(match); box.addView(code)
-        val row = ModRow(enabled, name, type, runAt, match, code, m.id)
+        box.addView(top); box.addView(type); box.addView(runAt); box.addView(match); box.addView(perms); box.addView(code)
+        val row = ModRow(enabled, name, type, runAt, match, code, perms, m.id)
         del.setOnClickListener { modsContainer.removeView(box); modViews.remove(row) }
         modsContainer.addView(box); modViews.add(row)
     }
@@ -100,27 +96,26 @@ class SettingsActivity : Activity() {
 
     private fun collect(): BrowserConfig {
         fun g(id: Int) = findViewById<EditText>(id).text.toString().trim()
+        fun cb(id:Int)=findViewById<CheckBox>(id).isChecked
         return BrowserConfig(
+            appDisplayName = g(R.id.appDisplayName).ifEmpty { "Rusor" },
             homeUrl = g(R.id.homeUrl).ifEmpty { "https://www.google.com" },
             searchUrl = g(R.id.searchUrl).ifEmpty { "https://www.google.com/search?q=%s" },
             bgColor = g(R.id.bgColor).ifEmpty { "#111111" }, toolbarColor = g(R.id.toolbarColor).ifEmpty { "#1B1B1B" },
             accentColor = g(R.id.accentColor).ifEmpty { "#DC2626" }, textColor = g(R.id.textColor).ifEmpty { "#FFFFFF" },
             urlBarColor = g(R.id.urlBarColor).ifEmpty { "#2A2A2A" }, userAgent = g(R.id.userAgent),
-            desktopMode = findViewById<CheckBox>(R.id.desktopMode).isChecked,
-            javaScriptEnabled = findViewById<CheckBox>(R.id.jsEnabled).isChecked,
-            domStorageEnabled = findViewById<CheckBox>(R.id.domStorage).isChecked,
-            forceDark = findViewById<CheckBox>(R.id.forceDark).isChecked,
-            showProgress = findViewById<CheckBox>(R.id.showProgress).isChecked,
-            thirdPartyCookies = findViewById<CheckBox>(R.id.thirdPartyCookies).isChecked,
-            allowFileAccess = findViewById<CheckBox>(R.id.allowFileAccess).isChecked,
-            allowMixedContent = findViewById<CheckBox>(R.id.allowMixedContent).isChecked,
-            showHomeBtn = findViewById<CheckBox>(R.id.showHomeBtn).isChecked,
-            showReloadBtn = findViewById<CheckBox>(R.id.showReloadBtn).isChecked,
-            showForwardBtn = findViewById<CheckBox>(R.id.showForwardBtn).isChecked,
+            desktopMode = cb(R.id.desktopMode), javaScriptEnabled = cb(R.id.jsEnabled), domStorageEnabled = cb(R.id.domStorage),
+            forceDark = cb(R.id.forceDark), showProgress = cb(R.id.showProgress), thirdPartyCookies = cb(R.id.thirdPartyCookies),
+            allowFileAccess = cb(R.id.allowFileAccess), allowMixedContent = cb(R.id.allowMixedContent), allowDownloads = cb(R.id.allowDownloads),
+            allowCamera = cb(R.id.allowCamera), allowMic = cb(R.id.allowMic), allowLocation = cb(R.id.allowLocation),
+            showBackBtn = cb(R.id.showBackBtn), showForwardBtn = cb(R.id.showForwardBtn), showReloadBtn = cb(R.id.showReloadBtn),
+            showHomeBtn = cb(R.id.showHomeBtn), showSettingsBtn = cb(R.id.showSettingsBtn),
+            extensionApiEnabled = cb(R.id.extensionApiEnabled), modSandboxWarnings = cb(R.id.modSandboxWarnings),
             textZoom = g(R.id.textZoom).toIntOrNull()?.coerceIn(50,200) ?: 100,
+            toolbarPosition = g(R.id.toolbarPosition).ifEmpty { "top" },
             customCss = findViewById<EditText>(R.id.customCss).text.toString(),
             blockedHosts = g(R.id.blockedHosts).lines().map { it.trim() }.filter { it.isNotEmpty() }.toMutableList(),
-            mods = modViews.map { r -> Mod(r.id, r.name.text.toString().ifEmpty{"Mod"}, r.type.selectedItem.toString(), r.code.text.toString(), r.enabled.isChecked, r.match.text.toString().ifEmpty{"*"}, r.runAt.selectedItem.toString()) }.toMutableList(),
+            mods = modViews.map { r -> Mod(r.id, r.name.text.toString().ifEmpty{"Mod"}, r.type.selectedItem.toString(), r.code.text.toString(), r.enabled.isChecked, r.match.text.toString().ifEmpty{"*"}, r.runAt.selectedItem.toString(), r.perms.text.toString().split(',').map{it.trim()}.filter{it.isNotEmpty()}.toMutableList().ifEmpty{mutableListOf("dom")}) }.toMutableList(),
             customButtons = btnViews.map { r -> CustomButton(r.id, r.label.text.toString().ifEmpty{"Btn"}, r.action.selectedItem.toString(), r.value.text.toString()) }.toMutableList()
         )
     }

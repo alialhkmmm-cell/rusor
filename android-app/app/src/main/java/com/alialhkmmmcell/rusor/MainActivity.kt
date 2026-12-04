@@ -1,16 +1,20 @@
 package com.alialhkmmmcell.rusor
 
 import android.app.Activity
+import android.app.DownloadManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.webkit.*
 import android.widget.*
-import android.net.Uri
 import org.json.JSONObject
 
 class MainActivity : Activity() {
@@ -22,6 +26,8 @@ class MainActivity : Activity() {
     private lateinit var customBtnRow: LinearLayout
     private lateinit var cfg: BrowserConfig
     private var defaultUA: String = ""
+    private var pendingPermReq: PermissionRequest? = null
+    private var pendingPermRes: Array<String>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +63,7 @@ class MainActivity : Activity() {
 
     private fun setupWebView() {
         CookieManager.getInstance().setAcceptCookie(true)
+        webView.addJavascriptInterface(RusorBridge(), "__rusorBridge")
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
                 val host = request?.url?.host?.lowercase() ?: return null
@@ -80,12 +87,49 @@ class MainActivity : Activity() {
                 progress.progress = newProgress
                 progress.visibility = if (cfg.showProgress && newProgress in 1..99) View.VISIBLE else View.GONE
             }
+            override fun onPermissionRequest(request: PermissionRequest?) {
+                request ?: return
+                val res = mutableListOf<String>()
+                val androidPerms = mutableListOf<String>()
+                for (r in request.resources) {
+                    when (r) {
+                        PermissionRequest.RESOURCE_VIDEO_CAPTURE -> if (cfg.allowCamera) { res += r; androidPerms += android.Manifest.permission.CAMERA }
+                        PermissionRequest.RESOURCE_AUDIO_CAPTURE -> if (cfg.allowMic) { res += r; androidPerms += android.Manifest.permission.RECORD_AUDIO }
+                        PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID -> res += r
+                    }
+                }
+                if (res.isEmpty()) { request.deny(); return }
+                val needed = androidPerms.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }.toTypedArray()
+                if (needed.isEmpty()) request.grant(res.toTypedArray())
+                else { pendingPermReq = request; pendingPermRes = res.toTypedArray(); requestPermissions(needed, 3101) }
+            }
+            override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
+                if (cfg.allowLocation) {
+                    if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION), 3102)
+                    }
+                    callback?.invoke(origin, true, false)
+                } else callback?.invoke(origin, false, false)
+            }
+        }
+        webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            if (!cfg.allowDownloads) return@setDownloadListener
+            try {
+                val req = DownloadManager.Request(Uri.parse(url))
+                req.addRequestHeader("User-Agent", userAgent)
+                req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                val name = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
+                Toast.makeText(this, "Downloading $name", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) { Toast.makeText(this, "Download failed: ${e.message}", Toast.LENGTH_LONG).show() }
         }
         webView.settings.builtInZoomControls = true
         webView.settings.displayZoomControls = false
         webView.settings.loadWithOverviewMode = true
         webView.settings.useWideViewPort = true
         webView.settings.mediaPlaybackRequiresUserGesture = false
+        webView.settings.setGeolocationEnabled(true)
     }
 
     private fun applyConfig() {
@@ -97,14 +141,22 @@ class MainActivity : Activity() {
         urlBar.setTextColor(c(cfg.textColor, Color.WHITE))
         progress.progressTintList = android.content.res.ColorStateList.valueOf(c(cfg.accentColor, 0xFFDC2626.toInt()))
 
-        findViewById<ImageButton>(R.id.homeBtn).visibility = if (cfg.showHomeBtn) View.VISIBLE else View.GONE
-        findViewById<ImageButton>(R.id.reloadBtn).visibility = if (cfg.showReloadBtn) View.VISIBLE else View.GONE
+        findViewById<ImageButton>(R.id.backBtn).visibility = if (cfg.showBackBtn) View.VISIBLE else View.GONE
         findViewById<ImageButton>(R.id.forwardBtn).visibility = if (cfg.showForwardBtn) View.VISIBLE else View.GONE
+        findViewById<ImageButton>(R.id.reloadBtn).visibility = if (cfg.showReloadBtn) View.VISIBLE else View.GONE
+        findViewById<ImageButton>(R.id.homeBtn).visibility = if (cfg.showHomeBtn) View.VISIBLE else View.GONE
+        findViewById<ImageButton>(R.id.settingsBtn).visibility = if (cfg.showSettingsBtn) View.VISIBLE else View.GONE
+
+        val idxToolbar = root.indexOfChild(toolbar)
+        val idxWeb = root.indexOfChild(webView)
+        if (cfg.toolbarPosition == "bottom" && idxToolbar < idxWeb) { root.removeView(toolbar); root.removeView(customBtnRow); root.addView(customBtnRow); root.addView(toolbar) }
+        else if (cfg.toolbarPosition == "top" && idxToolbar > idxWeb) { root.removeView(toolbar); root.removeView(customBtnRow); root.addView(toolbar, 0); root.addView(customBtnRow, 1) }
 
         webView.settings.javaScriptEnabled = cfg.javaScriptEnabled
         webView.settings.domStorageEnabled = cfg.domStorageEnabled
         webView.settings.textZoom = cfg.textZoom.coerceIn(50, 200)
         webView.settings.allowFileAccess = cfg.allowFileAccess
+        webView.settings.allowContentAccess = cfg.allowFileAccess
         webView.settings.mixedContentMode = if (cfg.allowMixedContent) WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE else WebSettings.MIXED_CONTENT_NEVER_ALLOW
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, cfg.thirdPartyCookies)
         webView.settings.userAgentString = when {
@@ -114,7 +166,6 @@ class MainActivity : Activity() {
         }
         if (android.os.Build.VERSION.SDK_INT >= 33) webView.settings.isAlgorithmicDarkeningAllowed = cfg.forceDark
         else if (android.os.Build.VERSION.SDK_INT >= 29) { @Suppress("DEPRECATION") webView.settings.forceDark = if (cfg.forceDark) WebSettings.FORCE_DARK_ON else WebSettings.FORCE_DARK_OFF }
-
         renderCustomButtons()
     }
 
@@ -153,6 +204,24 @@ class MainActivity : Activity() {
 
     private fun injectAll(url: String, phase: String) {
         if (!cfg.javaScriptEnabled) return
+        if (phase == "start" && cfg.extensionApiEnabled) {
+            val api = """
+            (function(){ if(window.rusor) return;
+              const perms = new Set(PERMS_PLACEHOLDER);
+              function denied(n){ return Promise.reject('rusor: permission denied: '+n); }
+              window.rusor = {
+                version: '0.1.8', config: ()=>CFG_PLACEHOLDER,
+                storage: {
+                  get:(k)=>perms.has('storage')?Promise.resolve(JSON.parse(localStorage.getItem('__rusor_'+k)||'null')):denied('storage'),
+                  set:(k,v)=>perms.has('storage')?Promise.resolve(localStorage.setItem('__rusor_'+k,JSON.stringify(v))):denied('storage')
+                },
+                on: (ev,fn)=>{ document.addEventListener('rusor:'+ev,fn); },
+                emit: (ev,d)=>{ document.dispatchEvent(new CustomEvent('rusor:'+ev,{detail:d})); }
+              };
+            })();
+            """.trimIndent()
+            webView.evaluateJavascript(api.replace("PERMS_PLACEHOLDER","['dom','storage','network']").replace("CFG_PLACEHOLDER", JSONObject.quote(JSONObject(mapOf("homeUrl" to cfg.homeUrl)).toString())), null)
+        }
         if (phase == "end") {
             val css = buildString {
                 if (cfg.customCss.isNotBlank()) append(cfg.customCss).append("\n")
@@ -164,7 +233,8 @@ class MainActivity : Activity() {
             }
         }
         cfg.mods.filter { it.enabled && it.type == "js" && it.runAt == phase && matches(it.match, url) }.forEach { mod ->
-            webView.evaluateJavascript("(function(){try{${mod.code}\n}catch(e){console.error('Rusor mod ${mod.name}',e);}})();", null)
+            val wrap = if (cfg.modSandboxWarnings) "(function(){try{${mod.code}\n}catch(e){console.error('Rusor mod ${mod.name}',e);}})();" else "(function(){${mod.code}\n})();"
+            webView.evaluateJavascript(wrap, null)
         }
     }
 
@@ -179,6 +249,15 @@ class MainActivity : Activity() {
         webView.loadUrl(url)
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 3101) {
+            val ok = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+            if (ok) pendingPermReq?.grant(pendingPermRes) else pendingPermReq?.deny()
+            pendingPermReq = null; pendingPermRes = null
+        }
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 2001) { cfg = Prefs.load(this); applyConfig(); webView.reload() }
@@ -186,4 +265,9 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); webView.saveState(outState) }
     override fun onBackPressed() { if (webView.canGoBack()) webView.goBack() else super.onBackPressed() }
+
+    inner class RusorBridge {
+        @JavascriptInterface fun getConfig(): String = Prefs.exportJson(cfg)
+        @JavascriptInterface fun log(msg: String) { runOnUiThread { Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show() } }
+    }
 }
