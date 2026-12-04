@@ -1,75 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#111111">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Rusor Settings" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" android:paddingBottom="12dp"/>
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#0E0E0E" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="20dp">
 
-    <TextView style="@style/Label" android:text="App display name (in-app)"/>
-    <EditText android:id="@+id/appDisplayName" style="@style/Field"/>
-    <TextView style="@style/Label" android:text="Home URL"/>
-    <EditText android:id="@+id/homeUrl" style="@style/Field"/>
-    <TextView style="@style/Label" android:text="Search URL (%s = query)"/>
-    <EditText android:id="@+id/searchUrl" style="@style/Field"/>
-    <TextView style="@style/Label" android:text="Custom User Agent"/>
-    <EditText android:id="@+id/userAgent" style="@style/Field"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Settings" android:textColor="#FFFFFF" android:textSize="32sp"
+        android:textStyle="bold" android:paddingBottom="4dp"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Customize Rusor to your style" android:textColor="#9A9A9A"
+        android:textSize="14sp" android:paddingBottom="20dp"/>
 
-    <TextView style="@style/Label" android:text="Theme Colors (hex)"/>
-    <EditText android:id="@+id/bgColor" style="@style/Field" android:hint="Background #111111"/>
-    <EditText android:id="@+id/toolbarColor" style="@style/Field" android:hint="Toolbar #1B1B1B"/>
-    <EditText android:id="@+id/accentColor" style="@style/Field" android:hint="Accent #DC2626"/>
-    <EditText android:id="@+id/textColor" style="@style/Field" android:hint="Text #FFFFFF"/>
-    <EditText android:id="@+id/urlBarColor" style="@style/Field" android:hint="URL bar #2A2A2A"/>
-
-    <TextView style="@style/Label" android:text="Custom background image"/>
-    <Button android:id="@+id/pickBgBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pick background image"/>
-    <Button android:id="@+id/clearBgBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Clear background image"/>
-    <TextView style="@style/Label" android:text="Background image opacity (0-100)"/>
-    <EditText android:id="@+id/backgroundImageOpacity" style="@style/Field" android:inputType="number"/>
-
-    <TextView style="@style/Label" android:text="Text Zoom (50-200)"/>
-    <EditText android:id="@+id/textZoom" style="@style/Field" android:inputType="number"/>
-    <TextView style="@style/Label" android:text="Toolbar position (top/bottom)"/>
-    <EditText android:id="@+id/toolbarPosition" style="@style/Field"/>
-
-    <CheckBox android:id="@+id/jsEnabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="JavaScript enabled" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/domStorage" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="DOM storage enabled" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/desktopMode" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Desktop mode" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/forceDark" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Force dark" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/showProgress" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Show progress bar" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/thirdPartyCookies" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Third-party cookies" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/allowFileAccess" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Allow file access" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/allowMixedContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Allow mixed content" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/allowDownloads" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Allow downloads" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/allowCamera" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Allow camera permission requests" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/allowMic" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Allow mic permission requests" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/allowLocation" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Allow location requests" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/showBackBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Show Back button" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/showForwardBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Show Forward button" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/showReloadBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Show Reload button" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/showHomeBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Show Home button" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/showSettingsBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Show Settings button" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/extensionApiEnabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Enable Rusor extension API (window.rusor)" android:textColor="#FFFFFF"/>
-    <CheckBox android:id="@+id/modSandboxWarnings" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Wrap mods with error sandbox" android:textColor="#FFFFFF"/>
-
-    <TextView style="@style/Label" android:text="Blocked Hosts (one per line)"/>
-    <EditText android:id="@+id/blockedHosts" android:layout_width="match_parent" android:layout_height="100dp" android:gravity="top" android:inputType="textMultiLine" android:background="#2A2A2A" android:textColor="#FFFFFF" android:padding="8dp" android:hint="example.com"/>
-    <TextView style="@style/Label" android:text="Global Custom CSS"/>
-    <EditText android:id="@+id/customCss" android:layout_width="match_parent" android:layout_height="120dp" android:gravity="top" android:inputType="textMultiLine" android:background="#2A2A2A" android:textColor="#FFFFFF" android:padding="8dp" android:textSize="12sp"/>
-
-    <TextView style="@style/Label" android:text="Mods (JS/CSS, match, run at start/end)"/>
-    <LinearLayout android:id="@+id/modsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-    <Button android:id="@+id/addModBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Add Mod" />
-
-    <TextView style="@style/Label" android:text="Custom Toolbar Buttons"/>
-    <LinearLayout android:id="@+id/btnsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-    <Button android:id="@+id/addBtnBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Add Button" />
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="12dp">
-        <Button android:id="@+id/exportBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Export"/>
-        <Button android:id="@+id/importBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Import"/>
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="General"/>
+        <TextView style="@style/Label" android:text="App display name"/>
+        <EditText android:id="@+id/appDisplayName" style="@style/Field"/>
+        <TextView style="@style/Label" android:text="Home URL"/>
+        <EditText android:id="@+id/homeUrl" style="@style/Field" android:inputType="textUri"/>
+        <TextView style="@style/Label" android:text="Search URL (%s = query)"/>
+        <EditText android:id="@+id/searchUrl" style="@style/Field" android:inputType="textUri"/>
+        <TextView style="@style/Label" android:text="Custom User Agent"/>
+        <EditText android:id="@+id/userAgent" style="@style/Field"/>
     </LinearLayout>
-    <Button android:id="@+id/saveBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save" android:layout_marginTop="8dp"/>
-    <Button android:id="@+id/resetBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reset defaults" android:layout_marginTop="4dp"/>
-    <TextView android:id="@+id/configPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#888888" android:textSize="11sp" android:paddingTop="8dp"/>
+
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="Appearance"/>
+        <TextView style="@style/Label" android:text="Theme colors (hex)"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <EditText android:id="@+id/bgColor" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="#111111" android:layout_marginEnd="6dp"/>
+            <EditText android:id="@+id/toolbarColor" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="#1B1B1B"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+            <EditText android:id="@+id/accentColor" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="#DC2626" android:layout_marginEnd="6dp"/>
+            <EditText android:id="@+id/textColor" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="#FFFFFF"/>
+        </LinearLayout>
+        <EditText android:id="@+id/urlBarColor" style="@style/Field" android:hint="URL bar #2A2A2A" android:layout_marginTop="6dp"/>
+        <TextView style="@style/Label" android:text="Background image"/>
+        <Button android:id="@+id/pickBgBtn" style="@style/BtnSecondary" android:text="Pick background image"/>
+        <Button android:id="@+id/clearBgBtn" style="@style/BtnSecondary" android:text="Clear background image" android:layout_marginTop="6dp"/>
+        <TextView style="@style/Label" android:text="Background opacity (0-100)"/>
+        <EditText android:id="@+id/backgroundImageOpacity" style="@style/Field" android:inputType="number"/>
+        <TextView style="@style/Label" android:text="Text zoom (50-200)"/>
+        <EditText android:id="@+id/textZoom" style="@style/Field" android:inputType="number"/>
+        <TextView style="@style/Label" android:text="Toolbar position"/>
+        <EditText android:id="@+id/toolbarPosition" style="@style/Field" android:hint="top or bottom"/>
+    </LinearLayout>
+
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="Behavior &amp; Privacy"/>
+        <CheckBox android:id="@+id/jsEnabled" style="@style/Check" android:text="JavaScript enabled"/>
+        <CheckBox android:id="@+id/domStorage" style="@style/Check" android:text="DOM storage enabled"/>
+        <CheckBox android:id="@+id/desktopMode" style="@style/Check" android:text="Desktop mode"/>
+        <CheckBox android:id="@+id/forceDark" style="@style/Check" android:text="Force dark"/>
+        <CheckBox android:id="@+id/showProgress" style="@style/Check" android:text="Show progress bar"/>
+        <CheckBox android:id="@+id/thirdPartyCookies" style="@style/Check" android:text="Third-party cookies"/>
+        <CheckBox android:id="@+id/allowFileAccess" style="@style/Check" android:text="Allow file access"/>
+        <CheckBox android:id="@+id/allowMixedContent" style="@style/Check" android:text="Allow mixed content"/>
+        <CheckBox android:id="@+id/allowDownloads" style="@style/Check" android:text="Allow downloads"/>
+        <CheckBox android:id="@+id/allowCamera" style="@style/Check" android:text="Allow camera requests"/>
+        <CheckBox android:id="@+id/allowMic" style="@style/Check" android:text="Allow microphone requests"/>
+        <CheckBox android:id="@+id/allowLocation" style="@style/Check" android:text="Allow location requests"/>
+    </LinearLayout>
+
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="Toolbar Buttons"/>
+        <CheckBox android:id="@+id/showBackBtn" style="@style/Check" android:text="Back"/>
+        <CheckBox android:id="@+id/showForwardBtn" style="@style/Check" android:text="Forward"/>
+        <CheckBox android:id="@+id/showReloadBtn" style="@style/Check" android:text="Reload"/>
+        <CheckBox android:id="@+id/showHomeBtn" style="@style/Check" android:text="Home"/>
+        <CheckBox android:id="@+id/showSettingsBtn" style="@style/Check" android:text="Settings"/>
+    </LinearLayout>
+
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="Mods &amp; Extensions"/>
+        <CheckBox android:id="@+id/extensionApiEnabled" style="@style/Check" android:text="Enable window.rusor API"/>
+        <CheckBox android:id="@+id/modSandboxWarnings" style="@style/Check" android:text="Wrap mods with error sandbox"/>
+        <TextView style="@style/Label" android:text="Blocked hosts (one per line)"/>
+        <EditText android:id="@+id/blockedHosts" style="@style/FieldMulti" android:layout_height="110dp" android:hint="ads.example.com"/>
+        <TextView style="@style/Label" android:text="Global Custom CSS"/>
+        <EditText android:id="@+id/customCss" style="@style/FieldMulti" android:layout_height="140dp" android:hint="body { ... }"/>
+        <TextView style="@style/Label" android:text="Mods"/>
+        <LinearLayout android:id="@+id/modsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        <Button android:id="@+id/addModBtn" style="@style/BtnSecondary" android:text="+ Add Mod" android:layout_marginTop="8dp"/>
+        <TextView style="@style/Label" android:text="Custom toolbar buttons"/>
+        <LinearLayout android:id="@+id/btnsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        <Button android:id="@+id/addBtnBtn" style="@style/BtnSecondary" android:text="+ Add Button" android:layout_marginTop="8dp"/>
+    </LinearLayout>
+
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="Config"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:id="@+id/exportBtn" style="@style/BtnSecondary" android:layout_width="0dp" android:layout_weight="1" android:text="Export" android:layout_marginEnd="8dp"/>
+            <Button android:id="@+id/importBtn" style="@style/BtnSecondary" android:layout_width="0dp" android:layout_weight="1" android:text="Import"/>
+        </LinearLayout>
+        <Button android:id="@+id/saveBtn" style="@style/BtnPrimary" android:text="Save Settings" android:layout_marginTop="10dp"/>
+        <Button android:id="@+id/resetBtn" style="@style/BtnDanger" android:text="Reset defaults" android:layout_marginTop="8dp"/>
+        <TextView android:id="@+id/configPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#777777" android:textSize="12sp" android:paddingTop="10dp"/>
+    </LinearLayout>
+
 </LinearLayout>
 </ScrollView>
