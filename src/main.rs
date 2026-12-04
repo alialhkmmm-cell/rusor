@@ -94,7 +94,7 @@ fn host_of(url: &str) -> String {
     let host_port = no_scheme.split('/').next().unwrap_or(no_scheme);
     host_port
         .split('@')
-        .last()
+        .next_back()
         .unwrap_or(host_port)
         .split(':')
         .next()
@@ -468,7 +468,7 @@ fn main() {
     let proxy = event_loop.create_proxy();
 
     let mut window_builder = WindowBuilder::new()
-        .with_title(&format!("Rusor {APP_VERSION}"))
+        .with_title(format!("Rusor {APP_VERSION}"))
         .with_inner_size(LogicalSize::new(1280.0, 800.0));
     if let Some(icon) = load_icon() {
         window_builder = window_builder.with_window_icon(Some(icon));

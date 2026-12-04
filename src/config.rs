@@ -76,12 +76,7 @@ pub fn load() -> Config {
         .ok()
         .and_then(|s| serde_json::from_str(&s).ok())
         .unwrap_or_default();
-    if cfg.zoom < 0.5 {
-        cfg.zoom = 0.5;
-    }
-    if cfg.zoom > 3.0 {
-        cfg.zoom = 3.0;
-    }
+    cfg.zoom = cfg.zoom.clamp(0.5, 3.0);
     if cfg.home_url.trim().is_empty() {
         cfg.home_url = "https://www.google.com".into();
     }
