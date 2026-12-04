@@ -20,6 +20,12 @@
     <EditText android:id="@+id/textColor" style="@style/Field" android:hint="Text #FFFFFF"/>
     <EditText android:id="@+id/urlBarColor" style="@style/Field" android:hint="URL bar #2A2A2A"/>
 
+    <TextView style="@style/Label" android:text="Custom background image"/>
+    <Button android:id="@+id/pickBgBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pick background image"/>
+    <Button android:id="@+id/clearBgBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Clear background image"/>
+    <TextView style="@style/Label" android:text="Background image opacity (0-100)"/>
+    <EditText android:id="@+id/backgroundImageOpacity" style="@style/Field" android:inputType="number"/>
+
     <TextView style="@style/Label" android:text="Text Zoom (50-200)"/>
     <EditText android:id="@+id/textZoom" style="@style/Field" android:inputType="number"/>
     <TextView style="@style/Label" android:text="Toolbar position (top/bottom)"/>

@@ -22,8 +22,10 @@ class MainActivity : Activity() {
     private lateinit var urlBar: EditText
     private lateinit var progress: ProgressBar
     private lateinit var toolbar: LinearLayout
-    private lateinit var root: LinearLayout
+    private lateinit var root: FrameLayout
+    private lateinit var contentLayout: LinearLayout
     private lateinit var customBtnRow: LinearLayout
+    private lateinit var bgImage: ImageView
     private lateinit var cfg: BrowserConfig
     private var defaultUA: String = ""
     private var pendingPermReq: PermissionRequest? = null
@@ -34,6 +36,8 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
 
         root = findViewById(R.id.rootLayout)
+        contentLayout = findViewById(R.id.contentLayout)
+        bgImage = findViewById(R.id.bgImage)
         toolbar = findViewById(R.id.toolbar)
         customBtnRow = findViewById(R.id.customBtnRow)
         webView = findViewById(R.id.webview)
@@ -147,10 +151,24 @@ class MainActivity : Activity() {
         findViewById<ImageButton>(R.id.homeBtn).visibility = if (cfg.showHomeBtn) View.VISIBLE else View.GONE
         findViewById<ImageButton>(R.id.settingsBtn).visibility = if (cfg.showSettingsBtn) View.VISIBLE else View.GONE
 
-        val idxToolbar = root.indexOfChild(toolbar)
-        val idxWeb = root.indexOfChild(webView)
-        if (cfg.toolbarPosition == "bottom" && idxToolbar < idxWeb) { root.removeView(toolbar); root.removeView(customBtnRow); root.addView(customBtnRow); root.addView(toolbar) }
-        else if (cfg.toolbarPosition == "top" && idxToolbar > idxWeb) { root.removeView(toolbar); root.removeView(customBtnRow); root.addView(toolbar, 0); root.addView(customBtnRow, 1) }
+        val webIdx = contentLayout.indexOfChild(webView)
+        val tbIdx = contentLayout.indexOfChild(toolbar)
+        if (cfg.toolbarPosition == "bottom" && tbIdx < webIdx) {
+            contentLayout.removeView(toolbar); contentLayout.removeView(customBtnRow); contentLayout.removeView(progress)
+            contentLayout.addView(progress); contentLayout.addView(customBtnRow); contentLayout.addView(toolbar)
+        } else if (cfg.toolbarPosition == "top" && tbIdx > webIdx) {
+            contentLayout.removeView(toolbar); contentLayout.removeView(customBtnRow); contentLayout.removeView(progress)
+            contentLayout.addView(toolbar, 0); contentLayout.addView(customBtnRow, 1); contentLayout.addView(progress, 2)
+        }
+
+        if (cfg.backgroundImageUri.isNotBlank()) {
+            try {
+                val u = Uri.parse(cfg.backgroundImageUri)
+                bgImage.setImageURI(u)
+                bgImage.alpha = (cfg.backgroundImageOpacity.coerceIn(0, 100) / 100f)
+                bgImage.visibility = View.VISIBLE
+            } catch (_: Exception) { bgImage.visibility = View.GONE }
+        } else { bgImage.visibility = View.GONE }
 
         webView.settings.javaScriptEnabled = cfg.javaScriptEnabled
         webView.settings.domStorageEnabled = cfg.domStorageEnabled

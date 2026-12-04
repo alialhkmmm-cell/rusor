@@ -37,6 +37,8 @@ class SettingsActivity : Activity() {
         }
         findViewById<Button>(R.id.exportBtn).setOnClickListener { exportConfig() }
         findViewById<Button>(R.id.importBtn).setOnClickListener { importConfig() }
+        findViewById<Button>(R.id.pickBgBtn).setOnClickListener { pickBackground() }
+        findViewById<Button>(R.id.clearBgBtn).setOnClickListener { cfg.backgroundImageUri = ""; Toast.makeText(this, "Background cleared (save to apply)", Toast.LENGTH_SHORT).show() }
         findViewById<TextView>(R.id.configPath).text = "Config: ${filesDir}/rusor_config.json"
     }
 
@@ -46,6 +48,7 @@ class SettingsActivity : Activity() {
         set(R.id.bgColor, cfg.bgColor); set(R.id.toolbarColor, cfg.toolbarColor); set(R.id.accentColor, cfg.accentColor)
         set(R.id.textColor, cfg.textColor); set(R.id.urlBarColor, cfg.urlBarColor); set(R.id.customCss, cfg.customCss)
         set(R.id.blockedHosts, cfg.blockedHosts.joinToString("\n")); set(R.id.textZoom, cfg.textZoom.toString()); set(R.id.toolbarPosition, cfg.toolbarPosition)
+        set(R.id.backgroundImageOpacity, cfg.backgroundImageOpacity.toString())
         fun cb(id:Int, v:Boolean){ findViewById<CheckBox>(id).isChecked=v }
         cb(R.id.jsEnabled,cfg.javaScriptEnabled); cb(R.id.domStorage,cfg.domStorageEnabled); cb(R.id.desktopMode,cfg.desktopMode); cb(R.id.forceDark,cfg.forceDark)
         cb(R.id.showProgress,cfg.showProgress); cb(R.id.thirdPartyCookies,cfg.thirdPartyCookies); cb(R.id.allowFileAccess,cfg.allowFileAccess); cb(R.id.allowMixedContent,cfg.allowMixedContent)
@@ -113,6 +116,8 @@ class SettingsActivity : Activity() {
             extensionApiEnabled = cb(R.id.extensionApiEnabled), modSandboxWarnings = cb(R.id.modSandboxWarnings),
             textZoom = g(R.id.textZoom).toIntOrNull()?.coerceIn(50,200) ?: 100,
             toolbarPosition = g(R.id.toolbarPosition).ifEmpty { "top" },
+            backgroundImageUri = cfg.backgroundImageUri,
+            backgroundImageOpacity = g(R.id.backgroundImageOpacity).toIntOrNull()?.coerceIn(0,100) ?: 20,
             customCss = findViewById<EditText>(R.id.customCss).text.toString(),
             blockedHosts = g(R.id.blockedHosts).lines().map { it.trim() }.filter { it.isNotEmpty() }.toMutableList(),
             mods = modViews.map { r -> Mod(r.id, r.name.text.toString().ifEmpty{"Mod"}, r.type.selectedItem.toString(), r.code.text.toString(), r.enabled.isChecked, r.match.text.toString().ifEmpty{"*"}, r.runAt.selectedItem.toString(), r.perms.text.toString().split(',').map{it.trim()}.filter{it.isNotEmpty()}.toMutableList().ifEmpty{mutableListOf("dom")}) }.toMutableList(),
@@ -121,6 +126,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun saveAndClose() { try { Prefs.save(this, collect()); setResult(RESULT_OK); finish() } catch (e: Exception) { Toast.makeText(this, "Save failed: ${e.message}", Toast.LENGTH_LONG).show() } }
+    private fun pickBackground() { try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type="image/*"; addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) }, 1003) } catch (e: Exception) { Toast.makeText(this, e.message, Toast.LENGTH_LONG).show() } }
     private fun exportConfig() { try { startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type="application/json"; putExtra(Intent.EXTRA_TITLE,"rusor-config.json") }, 1001) } catch (e: Exception) { Toast.makeText(this, e.message, Toast.LENGTH_LONG).show() } }
     private fun importConfig() { try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type="*/*" }, 1002) } catch (e: Exception) { Toast.makeText(this, e.message, Toast.LENGTH_LONG).show() } }
 
@@ -130,6 +136,7 @@ class SettingsActivity : Activity() {
         try {
             if (requestCode == 1001) { contentResolver.openOutputStream(uri)?.use { it.write(Prefs.exportJson(collect()).toByteArray()) }; Toast.makeText(this,"Exported",Toast.LENGTH_SHORT).show() }
             else if (requestCode == 1002) { val text = contentResolver.openInputStream(uri)?.use { BufferedReader(InputStreamReader(it)).readText() } ?: return; cfg = Prefs.importJson(this, text); bind(); Toast.makeText(this,"Imported",Toast.LENGTH_SHORT).show() }
+            else if (requestCode == 1003) { try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}; cfg.backgroundImageUri = uri.toString(); Toast.makeText(this,"Background selected (save to apply)",Toast.LENGTH_SHORT).show() }
         } catch (e: Exception) { Toast.makeText(this, "Failed: ${e.message}", Toast.LENGTH_LONG).show() }
     }
 }

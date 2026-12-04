@@ -48,7 +48,9 @@ data class BrowserConfig(
     var appDisplayName: String = "Rusor",
     var layoutJson: String = "[]",
     var extensionApiEnabled: Boolean = true,
-    var modSandboxWarnings: Boolean = true
+    var modSandboxWarnings: Boolean = true,
+    var backgroundImageUri: String = "",
+    var backgroundImageOpacity: Int = 20
 )
 
 object Prefs {
@@ -83,6 +85,7 @@ object Prefs {
         put("allowCamera", c.allowCamera); put("allowMic", c.allowMic); put("allowLocation", c.allowLocation)
         put("appDisplayName", c.appDisplayName); put("layoutJson", c.layoutJson)
         put("extensionApiEnabled", c.extensionApiEnabled); put("modSandboxWarnings", c.modSandboxWarnings)
+        put("backgroundImageUri", c.backgroundImageUri); put("backgroundImageOpacity", c.backgroundImageOpacity)
         put("mods", JSONArray().apply { c.mods.forEach { m -> put(JSONObject().apply {
             put("id", m.id); put("name", m.name); put("type", m.type); put("code", m.code)
             put("enabled", m.enabled); put("match", m.match); put("runAt", m.runAt)
@@ -115,6 +118,7 @@ object Prefs {
         allowMic = o.optBoolean("allowMic", false), allowLocation = o.optBoolean("allowLocation", false),
         appDisplayName = o.optString("appDisplayName", "Rusor"), layoutJson = o.optString("layoutJson", "[]"),
         extensionApiEnabled = o.optBoolean("extensionApiEnabled", true), modSandboxWarnings = o.optBoolean("modSandboxWarnings", true),
+        backgroundImageUri = o.optString("backgroundImageUri", ""), backgroundImageOpacity = o.optInt("backgroundImageOpacity", 20),
         mods = mutableListOf<Mod>().apply {
             val arr = o.optJSONArray("mods") ?: JSONArray()
             for (i in 0 until arr.length()) { val m = arr.optJSONObject(i) ?: continue
